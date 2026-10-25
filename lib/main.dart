@@ -10,6 +10,8 @@ import 'utils/app_theme.dart';
 import 'utils/iap_service.dart';
 import 'utils/remote_config_service.dart';
 import 'firebase_options.dart';
+import 'package:provider/provider.dart';
+import 'providers/saved_calculations_provider.dart';
 
 Future<void> main() async {
   // Required for Firebase
@@ -44,7 +46,14 @@ Future<void> main() async {
   // Initialize Remote Config
   await RemoteConfigService.instance.initialize();
 
-  runApp(const FinCalcApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => SavedCalculationsProvider()),
+      ],
+      child: const FinCalcApp(),
+    ),
+  );
 }
 
 class FinCalcApp extends StatelessWidget {

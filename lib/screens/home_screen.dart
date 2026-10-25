@@ -16,6 +16,7 @@ import 'documents_required_screen.dart';
 import 'settings_screen.dart';
 import 'weight_price_calculator.dart';
 import 'coming_soon_screen.dart';
+import 'saved_calculations_screen.dart';
 
 import 'aps_calculator.dart';
 import 'ci_calculator.dart';
@@ -718,6 +719,14 @@ class _HomeScreenState extends State<HomeScreen> {
             Icons.home_rounded,
             'Dashboard'.tr,
             () => Navigator.pop(context),
+          ),
+          _dTile(
+            Icons.save_outlined,
+            'Saved Calculations'.tr,
+            () {
+              Navigator.pop(context);
+              _navigate(const SavedCalculationsScreen());
+            },
           ),
           _dTile(Icons.description_rounded, 'Documents Required'.tr, () {
             Navigator.pop(context);
