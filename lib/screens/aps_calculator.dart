@@ -4,6 +4,7 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/financial_math.dart';
 
 class APSCalculatorScreen extends StatefulWidget {
   const APSCalculatorScreen({super.key});
@@ -17,21 +18,19 @@ class _APSCalculatorScreenState extends State<APSCalculatorScreen> {
 
   static const Color _accent = Color(0xFF059669);
 
-  // APS contribution table (approximate monthly contribution based on age & pension)
-  double get _monthlyContribution {
-    final pensionIdx = ((_pensionAmount / 1000) - 1).toInt().clamp(0, 4);
-    // Simplified contribution table
-    final contributions = <int, List<double>>{
-      18: [42, 84, 126, 168, 210], 20: [50, 100, 150, 198, 248],
-      25: [76, 151, 226, 301, 376], 30: [116, 231, 347, 462, 577],
-      35: [181, 362, 543, 722, 902], 40: [291, 582, 873, 1164, 1454],
-    };
-    // Find closest age bracket
-    final ages = contributions.keys.toList()..sort();
-    int closeAge = ages.first;
-    for (final a in ages) { if (a <= _age.toInt()) closeAge = a; }
-    return contributions[closeAge]![pensionIdx];
-  }
+  // ── FIX FIN-06: Full 23-tier PFRDA APY Master Contribution Schedule ──
+  //
+  // BEFORE (INCORRECT): Coarse 6-bracket step-down lookup.
+  //   Age 24 for ₹5,000 pension → picked age-20 bracket → ₹248/mo.
+  //   Correct statutory rate: ₹346/mo (-28.3% understatement).
+  //
+  // AFTER (CORRECT): Complete 23-age official PFRDA Master Contribution Schedule
+  //   for ages 18–40 across all 5 guaranteed pension tiers (1K–5K).
+  //   Source: PFRDA.org.in / APY-FAQs / jansuraksha.gov.in (verified 2024).
+  double get _monthlyContribution => FinancialMath.getApyMonthlyContribution(
+        ageDouble: _age,
+        pensionAmount: _pensionAmount,
+      );
 
   double get _totalContribution => _monthlyContribution * 12 * (60 - _age);
   double get _spousePension => _pensionAmount;

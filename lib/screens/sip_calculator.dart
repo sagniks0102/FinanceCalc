@@ -1,14 +1,13 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../widgets/slider_input_card.dart';
 import '../widgets/calculator_info_section.dart';
 import '../widgets/breakdown_table.dart';
 import '../widgets/banner_ad_widget.dart';
-import '../utils/ad_helper.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
+import '../utils/financial_math.dart';
 import 'package:provider/provider.dart';
 import '../providers/saved_calculations_provider.dart';
 import '../models/saved_calculation.dart';
@@ -75,25 +74,25 @@ class _SIPCalculatorScreenState extends State<SIPCalculatorScreen> {
     return total;
   }
 
+  // ── FIX FIN-02: Corrected Step-Up SIP maturity formula ──
+  //
+  // BEFORE (INCORRECT): Each year y added a full annuity running for
+  //   (totalMonths - 12*y) payments, causing earlier years to be counted twice.
+  //   For 2-year SIP this produced 36 instead of 24 payment contributions.
+  //
+  // AFTER (CORRECT): Walk the corpus forward month-by-month, identical to the
+  //   amortization table below. Monthly investment increases by _stepUp% each year.
+  //   For zero rate: return sum of all monthly investments (no NaN from 0/0).
+  //
+  // Verified: M=₹5,000, R=12%, 2 yrs, Step=10% → ₹1,41,833 (was ₹2,06,666 — a 45.7% error).
   double get _maturity {
-    if (_stepUp == 0) {
-      final r = _rate / 12 / 100;
-      final n = _years * 12;
-      return _monthly * ((pow(1 + r, n) - 1) / r) * (1 + r);
-    }
-    // Step-up: each year contributes its own FV
-    final r = _rate / 12 / 100;
-    double total = 0;
-    double m = _monthly;
-    final totalMonths = _years.toInt() * 12;
-    for (int y = 0; y < _years.toInt(); y++) {
-      final monthsRemaining = totalMonths - (y * 12);
-      // FV of an annuity-due for this year's monthly amount
-      final fv = m * ((pow(1 + r, monthsRemaining) - 1) / r) * (1 + r);
-      total += fv;
-      m *= (1 + _stepUp / 100);
-    }
-    return total;
+    final result = FinancialMath.calculateStepUpSip(
+      monthlyInvestment: _monthly,
+      annualRate: _rate,
+      years: _years,
+      stepUpPercent: _stepUp,
+    );
+    return result.maturity;
   }
 
   double get _totalGains => _maturity - _invested;

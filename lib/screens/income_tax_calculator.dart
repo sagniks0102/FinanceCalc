@@ -4,6 +4,7 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/financial_math.dart';
 
 class IncomeTaxCalculatorScreen extends StatefulWidget {
   const IncomeTaxCalculatorScreen({super.key});
@@ -21,26 +22,24 @@ class _IncomeTaxCalculatorScreenState extends State<IncomeTaxCalculatorScreen> {
 
   static const Color _accent = Color(0xFF059669);
 
-  // New Regime (FY 2024-25) slabs
-  double get _newRegimeTax {
-    double taxable = _income;
-    // Standard deduction of 75000 in new regime
-    taxable -= 75000;
-    if (taxable <= 0) return 0;
-    
-    double tax = 0;
-    if (taxable > 2400000) { tax += (taxable - 2400000) * 0.30; taxable = 2400000; }
-    if (taxable > 2000000) { tax += (taxable - 2000000) * 0.25; taxable = 2000000; }
-    if (taxable > 1600000) { tax += (taxable - 1600000) * 0.20; taxable = 1600000; }
-    if (taxable > 1200000) { tax += (taxable - 1200000) * 0.15; taxable = 1200000; }
-    if (taxable > 800000) { tax += (taxable - 800000) * 0.10; taxable = 800000; }
-    if (taxable > 400000) { tax += (taxable - 400000) * 0.05; taxable = 400000; }
-    
-    // Rebate u/s 87A: No tax if income up to ₹12 lakh (new regime)
-    if (_income <= 1200000) tax = 0;
-    
-    return tax + tax * 0.04; // +4% cess
-  }
+  // ── New Regime Tax: Finance (No. 2) Act, 2024 (FY 2024-25 / AY 2025-26) ──
+  //
+  // Standard deduction: ₹75,000.
+  // Slabs (on net taxable income after std deduction):
+  //   ₹0 – ₹3,00,000       : Nil
+  //   ₹3,00,001 – ₹7,00,000 : 5%  (max slab tax ₹20,000)
+  //   ₹7,00,001 – ₹10,00,000: 10% (max slab tax ₹30,000)
+  //   ₹10,00,001 – ₹12,00,000: 15% (max slab tax ₹30,000)
+  //   ₹12,00,001 – ₹15,00,000: 20% (max slab tax ₹60,000)
+  //   Above ₹15,00,000      : 30%
+  //
+  // Section 87A rebate: ONLY when taxable income ≤ ₹7,00,000 → tax = ₹0.
+  // Marginal relief: tax payable cannot exceed income above ₹7,00,000.
+  // Health & Education Cess: 4% on net tax.
+  // Source: Finance (No. 2) Act, 2024; Income Tax Dept. press release FY 2024-25.
+  double get _newRegimeTax => FinancialMath.calculateIncomeTaxNewRegime(
+        grossIncome: _income,
+      );
 
   // Old Regime slabs
   double get _oldRegimeTax {

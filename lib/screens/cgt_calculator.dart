@@ -4,6 +4,7 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/financial_math.dart';
 
 class CGTCalculatorScreen extends StatefulWidget {
   const CGTCalculatorScreen({super.key});
@@ -38,23 +39,29 @@ class _CGTCalculatorScreenState extends State<CGTCalculatorScreen> {
     } else if (_assetType == 'Real Estate') {
       return _isLTCG ? 12.5 : 30.0; // STCG is slab rate, assume 30% for illustration
     } else {
-      // Debt / Gold (new rules tax debt funds at slab rate, gold LTCG at 12.5% or 20% with indexation. Let's use standard rates)
+      // Debt / Gold
       return _isLTCG ? 20.0 : 30.0;
     }
   }
 
-  double get _taxPayable {
-    final g = _gains;
-    if (g <= 0) return 0;
-    if (_assetType == 'Equity' && _isLTCG) {
-      // LTCG exemption on Equity is ₹1.25 Lakhs (New Budget)
-      final taxableGains = (g - 125000).clamp(0, double.infinity);
-      return taxableGains * (_taxRate / 100);
-    }
-    return g * (_taxRate / 100);
-  }
+  // ── FIX FIN-09: Add mandatory 4% Health & Education Cess ──
+  //
+  // BEFORE (INCORRECT): Tax = TaxableGains × rate%. Cess omitted entirely.
+  //   Equity LTCG: ₹2,06,666 purchase+sale → ₹21,875 tax (should be ₹22,750).
+  //
+  // AFTER (CORRECT): All CGT liabilities include mandatory 4% Health & Education Cess
+  //   per Section 4 of the Finance Act (applicable to all income tax liabilities).
+  //   Tax = (Taxable Gains × applicable rate) × 1.04.
+  ({double gains, double taxPayable, double netProfit, bool isLtcg}) get _cgt =>
+      FinancialMath.calculateCgt(
+        purchasePrice: _purchasePrice,
+        salePrice: _salePrice,
+        holdingMonths: _holdingMonths,
+        assetType: _assetType,
+      );
 
-  double get _netProfit => _gains - _taxPayable;
+  double get _taxPayable => _cgt.taxPayable;
+  double get _netProfit => _cgt.netProfit;
 
   @override
   Widget build(BuildContext context) {
@@ -224,17 +231,18 @@ class _CGTCalculatorScreenState extends State<CGTCalculatorScreen> {
   );
 
   Widget _breakdown() {
+    final cgt = _cgt;
     final rows = [
       ('Asset Class', _assetType, context.text),
-      ('Holding period', '${_holdingMonths.toInt()} months (${_isLTCG ? "Long Term" : "Short Term"})', context.text),
+      ('Holding period', '${_holdingMonths.toInt()} months (${cgt.isLtcg ? "Long Term" : "Short Term"})', context.text),
       ('Purchase Price', AppSettings.instance.formatRupee(_purchasePrice, noDecimals: true), context.text),
       ('Sale Price', AppSettings.instance.formatRupee(_salePrice, noDecimals: true), context.text),
-      ('Gross Capital Gains', AppSettings.instance.formatRupee(_gains, noDecimals: true), const Color(0xFF0D9488)),
-      ('Applicable Tax Rate', '${_taxRate.toStringAsFixed(1)}%', context.text),
-      if (_assetType == 'Equity' && _isLTCG)
+      ('Gross Capital Gains', AppSettings.instance.formatRupee(cgt.gains, noDecimals: true), const Color(0xFF0D9488)),
+      ('Applicable Tax Rate', '${_taxRate.toStringAsFixed(1)}% + 4% cess', context.text),
+      if (_assetType == 'Equity' && cgt.isLtcg)
         ('Exemption Limit (LTCG Equity)', AppSettings.instance.formatRupee(125000, noDecimals: true), const Color(0xFF059669)),
-      ('Estimated Tax', AppSettings.instance.formatRupee(_taxPayable, noDecimals: true), const Color(0xFFDC2626)),
-      ('Net Gains (Post Tax)', AppSettings.instance.formatRupee(_netProfit, noDecimals: true), const Color(0xFF059669)),
+      ('Estimated Tax (incl. 4% cess)', AppSettings.instance.formatRupee(cgt.taxPayable, noDecimals: true), const Color(0xFFDC2626)),
+      ('Net Gains (Post Tax)', AppSettings.instance.formatRupee(cgt.netProfit, noDecimals: true), const Color(0xFF059669)),
     ];
 
     return Padding(

@@ -156,7 +156,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     lang,
                     (s) => s,
                     (v) {
-                      _settings.language.value = v;
+                      _settings.setLanguage(v);
                       _snack('🌐 Language set to $v — system locale applied');
                     },
                   ),
@@ -184,7 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   fmt,
                   _fmtLabel,
                   (v) {
-                    _settings.numberFormat.value = v;
+                    _settings.setNumberFormat(v);
                     _snack('Number format updated');
                   },
                 ),
@@ -200,7 +200,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   dp,
                   (i) => i.toString(),
                   (v) {
-                    _settings.decimalPlaces.value = v;
+                    _settings.setDecimalPlaces(v);
                     _snack('Decimal places updated');
                   },
                 ),
@@ -216,7 +216,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   theme,
                   _themeLabel,
                   (v) {
-                    _settings.themeMode.value = v;
+                    _settings.setThemeMode(v);
                     _snack('Theme changed to ${_themeLabel(v)}');
                   },
                 ),

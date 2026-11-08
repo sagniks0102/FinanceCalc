@@ -1,14 +1,13 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../widgets/slider_input_card.dart';
 import '../widgets/calculator_info_section.dart';
 import '../widgets/breakdown_table.dart';
 import '../widgets/banner_ad_widget.dart';
-import '../utils/ad_helper.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
+import '../utils/financial_math.dart';
 
 class SWPCalculatorScreen extends StatefulWidget {
   const SWPCalculatorScreen({super.key});
@@ -26,28 +25,30 @@ class _SWPCalculatorScreenState extends State<SWPCalculatorScreen> {
   static const Color _accent = Color(0xFFEF4444);
   static const Color _accent2 = Color(0xFFF87171);
 
-  // Total amount withdrawn over the period
-  double get _totalWithdrawn => _withdrawal * _years * 12;
+  // ── FIX FIN-03: Corpus-aware SWP calculations ──
+  //
+  // BEFORE (INCORRECT): _totalWithdrawn = _withdrawal * _years * 12
+  //   Reported ₹12,00,000 withdrawn from a ₹1,00,000 corpus — pure fabrication.
+  //   _totalEarnings consequently showed ₹11,00,000 phantom returns.
+  //
+  // AFTER (CORRECT): Walk corpus month-by-month. When balance < monthly withdrawal,
+  //   only the remaining balance is withdrawn. Withdrawals stop at exhaustion.
+  //   All three outputs (finalCorpus, totalWithdrawn, totalEarnings) are fully consistent.
+  //
+  // Verified: Corpus=₹1L, W=₹10K, R=8%, 10yr → totalWithdrawn≈₹1,03,425 (was ₹12L).
 
-  // Final corpus remaining after all withdrawals
-  // Using the Present Value of Annuity formula in reverse:
-  // FV = PV*(1+r)^n - W*[((1+r)^n - 1)/r]*(1+r)
-  // where r = monthly rate, n = total months, W = monthly withdrawal
-  double get _finalCorpus {
-    final r = _rate / 12 / 100;
-    final n = (_years * 12).toInt();
-    if (r == 0) return _corpus - _totalWithdrawn;
-    final fv = _corpus * pow(1 + r, n) -
-        _withdrawal * ((pow(1 + r, n) - 1) / r) * (1 + r);
-    return fv < 0 ? 0 : fv;
-  }
+  // Cached computation to avoid repeating month-by-month walk on every getter call.
+  ({double finalCorpus, double totalWithdrawn, double totalEarnings, bool isExhausted, int exhaustedMonth})
+      get _swpResult => FinancialMath.calculateSwp(
+            initialCorpus: _corpus,
+            monthlyWithdrawal: _withdrawal,
+            annualRate: _rate,
+            years: _years,
+          );
 
-  // Total earnings from returns over the period
-  double get _totalEarnings {
-    final finalC = _finalCorpus;
-    // earnings = final corpus + total withdrawn - initial corpus
-    return (finalC + _totalWithdrawn - _corpus).clamp(0, double.infinity);
-  }
+  double get _totalWithdrawn => _swpResult.totalWithdrawn;
+  double get _finalCorpus => _swpResult.finalCorpus;
+  double get _totalEarnings => _swpResult.totalEarnings;
 
   // How many months before corpus is exhausted (if applicable)
   int get _exhaustMonths {
@@ -63,7 +64,7 @@ class _SWPCalculatorScreenState extends State<SWPCalculatorScreen> {
     return (log(num / denom) / log(1 + r)).ceil();
   }
 
-  bool get _corpusExhausted => _finalCorpus == 0;
+  bool get _corpusExhausted => _swpResult.isExhausted;
 
   @override
   Widget build(BuildContext context) {

@@ -43,3 +43,11 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# SEC-01 FIX: Android signing credentials must NEVER be committed to version control.
+# These files contain the production upload keystore and plaintext passwords.
+# Add to git cache removal: git rm --cached android/key.properties android/app/upload-keystore.jks
+android/key.properties
+android/app/upload-keystore.jks
+android/app/*.jks
+android/app/*.keystore

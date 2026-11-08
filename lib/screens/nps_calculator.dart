@@ -87,12 +87,26 @@ class _NPSCalculatorScreenState extends State<NPSCalculatorScreen> {
     const SizedBox(height: 12),
     SliderInputCard(label: 'Expected Return Rate (% p.a.)', value: _rate, min: 5, max: 15, divisions: 100, color: const Color(0xFF059669), minLabel: '5%', maxLabel: '15%', suffix: '%', isDecimal: true, onChanged: (v) => setState(() => _rate = v)),
     const SizedBox(height: 12),
-    SliderInputCard(label: 'Current Age', value: _currentAge, min: 18, max: 55, divisions: 37, color: const Color(0xFFD97706), minLabel: '18', maxLabel: '55', suffix: ' yrs', onChanged: (v) => setState(() => _currentAge = v)),
+    // FIX FIN-08: Cross-slider validation — Retirement Age must always > Current Age
+    SliderInputCard(label: 'Current Age', value: _currentAge, min: 18, max: 55, divisions: 37, color: const Color(0xFFD97706), minLabel: '18', maxLabel: '55', suffix: ' yrs', onChanged: (v) {
+      setState(() {
+        _currentAge = v;
+        // Clamp retirement age to at least currentAge + 1 (minimum 1 yr service)
+        if (_retirementAge <= _currentAge) _retirementAge = (_currentAge + 1).clamp(50, 75);
+      });
+    }),
     const SizedBox(height: 12),
-    SliderInputCard(label: 'Retirement Age', value: _retirementAge, min: 50, max: 75, divisions: 25, color: const Color(0xFFDC2626), minLabel: '50', maxLabel: '75', suffix: ' yrs', onChanged: (v) => setState(() => _retirementAge = v)),
+    SliderInputCard(label: 'Retirement Age', value: _retirementAge, min: 50, max: 75, divisions: 25, color: const Color(0xFFDC2626), minLabel: '50', maxLabel: '75', suffix: ' yrs', onChanged: (v) {
+      setState(() {
+        _retirementAge = v;
+        // Clamp current age to at most retirementAge - 1
+        if (_currentAge >= _retirementAge) _currentAge = (_retirementAge - 1).clamp(18, 55);
+      });
+    }),
     const SizedBox(height: 12),
     SliderInputCard(label: 'Annuity Purchase (%)', value: _annuityPercent, min: 40, max: 100, divisions: 60, color: const Color(0xFF7C3AED), minLabel: '40%', maxLabel: '100%', suffix: '%', onChanged: (v) => setState(() => _annuityPercent = v)),
   ]));
+
 
   Widget _breakdown() {
     final rows = [

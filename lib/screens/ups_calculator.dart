@@ -5,6 +5,7 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/financial_math.dart';
 
 /// UPS is similar to NPS but with government guarantee — reuses NPS-like logic
 class UPSCalculatorScreen extends StatefulWidget {
@@ -20,13 +21,34 @@ class _UPSCalculatorScreenState extends State<UPSCalculatorScreen> {
 
   static const Color _accent = Color(0xFF7C3AED);
 
-  double get _yearsOfService => _retirementAge - _currentAge;
-  // UPS: 50% of avg basic pay of last 12 months as pension (for 25+ yrs service)
-  // Proportional for 10-25 yrs
-  double get _pensionPercent => _yearsOfService >= 25 ? 50 : (_yearsOfService >= 10 ? (_yearsOfService / 25 * 50) : 0);
-  double get _monthlyPension => _basicPay * _pensionPercent / 100;
-  double get _lumpsumGratuity => _basicPay * (_yearsOfService / 6) / 10; // 1/10th of monthly emolument for each 6 months
-  double get _familyPension => _monthlyPension * 0.6; // 60% of pension
+  double get _yearsOfService => max(0.0, _retirementAge - _currentAge);
+
+  // ── FIX FIN-04: Corrected UPS benefit calculations ──
+  //
+  // BEFORE (INCORRECT):
+  //   _monthlyPension = _basicPay * _pensionPercent / 100
+  //     Missing: statutory minimum guaranteed pension of ₹10,000/mo for service >= 10 yrs.
+  //     Example: Basic=₹20K, Service=10 yrs → App showed ₹4,000 (should be ₹10,000 guaranteed).
+  //   _lumpsumGratuity = _basicPay * (_yearsOfService / 6) / 10
+  //     Divides years by 6 before dividing by 10, giving factor 1/60 instead of 1/5.
+  //     Example: Basic=₹50K, Service=30 yrs → App showed ₹25,000 (correct is ₹3,00,000).
+  //
+  // AFTER (CORRECT):
+  //   Pension: max(calculated, 10,000) for service >= 10 yrs.
+  //   Gratuity: 1/10th of monthly emoluments per 6 months of service
+  //             = Basic × (years × 2) × 0.10
+  //   Source: UPS notification by Ministry of Finance / Union Cabinet August 2024.
+  ({double yearsOfService, double pensionPercent, double monthlyPension, double familyPension, double lumpsumGratuity})
+      get _ups => FinancialMath.calculateUps(
+            basicPay: _basicPay,
+            currentAge: _currentAge,
+            retirementAge: _retirementAge,
+          );
+
+  double get _pensionPercent => _ups.pensionPercent;
+  double get _monthlyPension => _ups.monthlyPension;
+  double get _lumpsumGratuity => _ups.lumpsumGratuity;
+  double get _familyPension => _ups.familyPension;
 
   @override
   Widget build(BuildContext context) {
@@ -91,10 +113,12 @@ class _UPSCalculatorScreenState extends State<UPSCalculatorScreen> {
       ('Basic pay', AppSettings.instance.formatRupee(_basicPay, noDecimals: true), context.text),
       ('Years of service', '${_yearsOfService.toInt()} years', context.text),
       ('Pension percentage', '${_pensionPercent.toStringAsFixed(0)}% of basic pay', context.text),
-      ('Monthly pension', AppSettings.instance.formatRupee(_monthlyPension, noDecimals: true), const Color(0xFF059669)),
+      ('Monthly pension (guaranteed)', AppSettings.instance.formatRupee(_monthlyPension, noDecimals: true), const Color(0xFF059669)),
       ('Family pension (60%)', AppSettings.instance.formatRupee(_familyPension, noDecimals: true), _accent),
-      ('Min pension guarantee', '₹ 10,000/month', const Color(0xFF059669)),
+      ('Lump sum at superannuation', AppSettings.instance.formatRupee(_lumpsumGratuity, noDecimals: true), const Color(0xFF0D9488)),
+      ('Statutory min guarantee', '₹ 10,000/month (if service ≥ 10 yrs)', const Color(0xFF059669)),
     ];
+
     return Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
       decoration: BoxDecoration(color: context.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: context.border)),

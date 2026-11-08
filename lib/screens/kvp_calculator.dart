@@ -1,10 +1,10 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import '../widgets/slider_input_card.dart';
 import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/financial_math.dart';
 
 class KVPCalculatorScreen extends StatefulWidget {
   const KVPCalculatorScreen({super.key});
@@ -18,11 +18,16 @@ class _KVPCalculatorScreenState extends State<KVPCalculatorScreen> {
 
   static const Color _accent = Color(0xFF7C3AED);
 
-  // KVP doubles the money. Time to double = 72/rate (approx) or exact: ln(2)/ln(1+r/4)*4 quarters -> months
-  double get _monthsToDouble {
-    final r = _rate / 100 / 4; // quarterly compounding
-    return (log(2) / log(1 + r)) * 3; // quarters * 3 months
-  }
+  // ── FIX FIN-07: KVP Annual Compounding (Kisan Vikas Patra Scheme Rules 2019) ──
+  //
+  // BEFORE (INCORRECT): r = rate / 100 / 4 (quarterly!), months = log(2)/log(1+r) * 3
+  //   At 7.5%: doubling = 112 months (9 yr 4 mo) — contradicts app's own info card.
+  //
+  // AFTER (CORRECT): Annual compounding per Gazette Notification S.O. 1716(E).
+  //   Months = (ln(2) / ln(1 + rate/100)) × 12
+  //   At 7.5%: doubling = 115 months (9 yr 7 mo) — matches info card.
+  double get _monthsToDouble => FinancialMath.calculateKvpMonthsToDouble(_rate);
+
   int get _yearsToDouble => (_monthsToDouble / 12).floor();
   int get _remainingMonths => (_monthsToDouble % 12).round();
   double get _maturity => _investment * 2;

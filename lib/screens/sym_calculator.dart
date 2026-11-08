@@ -4,6 +4,7 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/financial_math.dart';
 
 class SYMCalculatorScreen extends StatefulWidget {
   const SYMCalculatorScreen({super.key});
@@ -14,17 +15,19 @@ class SYMCalculatorScreen extends StatefulWidget {
 class _SYMCalculatorScreenState extends State<SYMCalculatorScreen> {
   double _age = 30;
   static const Color _accent = Color(0xFF0D9488);
-  static const double _pension = 3000; // Fixed pension amount
 
-  // SYM contribution based on age
-  double get _monthlyContribution {
-    if (_age <= 18) return 55;
-    if (_age <= 20) return 66;
-    if (_age <= 25) return 100;
-    if (_age <= 30) return 150;
-    if (_age <= 35) return 200;
-    return 300;
-  }
+  // ── FIX FIN-05: Official PM-SYM Monthly Contribution Schedule ──
+  //
+  // BEFORE (INCORRECT): if (age > 35) return 300;
+  //   ₹300/mo for ages 36–40 overstates statutory cap by 50%.
+  //
+  // AFTER (CORRECT): Full 23-point official table from Ministry of Labour &
+  //   Employment Gazette / PM-SYM scheme rules.
+  //   Source: myscheme.gov.in, pib.gov.in — PM-SYM contribution table.
+  //   Maximum contribution: ₹200/month at age 40.
+  double get _monthlyContribution =>
+      FinancialMath.getPmSymMonthlyContribution(_age);
+
   double get _govtContribution => _monthlyContribution;
   double get _totalContribution => _monthlyContribution * 12 * (60 - _age);
 
