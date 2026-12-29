@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/saved_calculations_provider.dart';
 import '../utils/app_theme.dart';
 import 'sip_calculator.dart';
+import 'income_tax_calculator.dart';
 
 class SavedCalculationsScreen extends StatelessWidget {
   const SavedCalculationsScreen({super.key});
@@ -71,6 +72,14 @@ class SavedCalculationsScreen extends StatelessWidget {
                       context,
                       MaterialPageRoute(
                         builder: (_) => SIPCalculatorScreen(initialData: inputs),
+                      ),
+                    );
+                  } else if (calc.type == 'Income Tax Calculator') {
+                    final inputs = jsonDecode(calc.inputsJson) as Map<String, dynamic>;
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => IncomeTaxCalculatorScreen(initialData: inputs),
                       ),
                     );
                   }
