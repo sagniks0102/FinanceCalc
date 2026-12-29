@@ -17,25 +17,140 @@ class FDCalculatorScreen extends StatefulWidget {
   State<FDCalculatorScreen> createState() => _FDCalculatorScreenState();
 }
 
+enum _FdType {
+  cumulative('Cumulative/Reinvestment'),
+  quarterlyPayout('Quarterly Payout'),
+  monthlyPayout('Monthly Payout'),
+  yearlyPayout('Yearly Payout'),
+  halfYearlyPayout('Half Yearly Payout'),
+  simpleInterest('Simple Interest');
+
+  final String label;
+  const _FdType(this.label);
+
+  bool get isPayout =>
+      this == _FdType.quarterlyPayout ||
+      this == _FdType.monthlyPayout ||
+      this == _FdType.yearlyPayout ||
+      this == _FdType.halfYearlyPayout;
+}
+
+enum _TenureUnit {
+  years('Years'),
+  months('Months'),
+  days('Days');
+
+  final String label;
+  const _TenureUnit(this.label);
+}
+
 class _FDCalculatorScreenState extends State<FDCalculatorScreen> {
   double _principal = 100000;
   double _rate = 7.0;
-  double _months = 12;
-  int _compFreq = 4; // 1=yearly 2=half 4=quarterly 12=monthly
+  double _tenureValue = 12;
+  _TenureUnit _tenureUnit = _TenureUnit.months;
+  _FdType _fdType = _FdType.cumulative;
 
   static const Color _accent = Color(0xFF14B8A6);
   static const Color _accent2 = Color(0xFF2DD4BF);
 
-  final _freqLabels = {1: 'Yearly', 2: 'Half-Yearly', 4: 'Quarterly', 12: 'Monthly'};
-
-  double get _maturity {
-    final n = _compFreq * (_months / 12);
-    final r = _rate / 100 / _compFreq;
-    return _principal * pow(1 + r, n);
+  /// Tenure converted to years regardless of selected radio unit.
+  double get _tenureYears {
+    switch (_tenureUnit) {
+      case _TenureUnit.years:
+        return _tenureValue;
+      case _TenureUnit.months:
+        return _tenureValue / 12.0;
+      case _TenureUnit.days:
+        return _tenureValue / 365.0;
+    }
   }
 
-  double get _interest => _maturity - _principal;
-  double get _interestFraction => _interest / _maturity;
+  double get _totalInterest {
+    final t = _tenureYears;
+    final r = _rate / 100.0;
+    if (_fdType == _FdType.cumulative) {
+      return _principal * pow(1 + r / 4.0, 4.0 * t) - _principal;
+    }
+    // Simple interest & non-cumulative payout FDs: interest = P * r * t
+    return _principal * r * t;
+  }
+
+  double get _maturity => _principal + _totalInterest;
+
+  double get _interest => _totalInterest;
+
+  double get _interestFraction =>
+      _maturity > 0 ? (_interest / _maturity).clamp(0.0, 1.0) : 0.0;
+
+  double? get _periodicPayout {
+    final r = _rate / 100.0;
+    switch (_fdType) {
+      case _FdType.monthlyPayout:
+        return _principal * r / 12.0;
+      case _FdType.quarterlyPayout:
+        return _principal * r / 4.0;
+      case _FdType.halfYearlyPayout:
+        return _principal * r / 2.0;
+      case _FdType.yearlyPayout:
+        return _principal * r;
+      case _FdType.cumulative:
+      case _FdType.simpleInterest:
+        return null;
+    }
+  }
+
+  String get _payoutPeriodLabel {
+    switch (_fdType) {
+      case _FdType.monthlyPayout:
+        return 'Monthly payout'.tr;
+      case _FdType.quarterlyPayout:
+        return 'Quarterly payout'.tr;
+      case _FdType.halfYearlyPayout:
+        return 'Half-yearly payout'.tr;
+      case _FdType.yearlyPayout:
+        return 'Yearly payout'.tr;
+      case _FdType.cumulative:
+      case _FdType.simpleInterest:
+        return '';
+    }
+  }
+
+  String get _tenureSummary {
+    final v = _tenureValue.round();
+    switch (_tenureUnit) {
+      case _TenureUnit.years:
+        return '$v ${v == 1 ? 'year' : 'years'}';
+      case _TenureUnit.months:
+        return '$v ${v == 1 ? 'month' : 'months'}';
+      case _TenureUnit.days:
+        return '$v ${v == 1 ? 'day' : 'days'}';
+    }
+  }
+
+  void _onTenureUnitChanged(_TenureUnit nextUnit) {
+    if (nextUnit == _tenureUnit) return;
+    final years = _tenureYears;
+    double converted;
+    switch (nextUnit) {
+      case _TenureUnit.years:
+        converted = years.clamp(1.0, 30.0);
+        converted = converted.roundToDouble();
+        break;
+      case _TenureUnit.months:
+        converted = (years * 12.0).clamp(1.0, 120.0);
+        converted = converted.roundToDouble();
+        break;
+      case _TenureUnit.days:
+        converted = (years * 365.0).clamp(7.0, 3650.0);
+        converted = converted.roundToDouble();
+        break;
+    }
+    setState(() {
+      _tenureUnit = nextUnit;
+      _tenureValue = converted;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -191,15 +306,109 @@ class _FDCalculatorScreenState extends State<FDCalculatorScreen> {
         onChanged: (v) => setState(() => _rate = v),
       ),
       const SizedBox(height: 12),
-      SliderInputCard(
-        label: 'Tenure'.tr,
-        value: _months, min: 1, max: 120, divisions: 119,
-        color: const Color(0xFF6366F1), minLabel: '1 mo', maxLabel: '120 mo',
-        suffix: ' mo',
-        onChanged: (v) => setState(() => _months = v),
-      ),
+      _tenureUnitSelector(),
+      const SizedBox(height: 12),
+      _tenureSlider(),
     ]),
   );
+
+  Widget _tenureUnitSelector() => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+    decoration: BoxDecoration(
+      color: context.card,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: context.border),
+    ),
+    child: RadioGroup<_TenureUnit>(
+      groupValue: _tenureUnit,
+      onChanged: (v) {
+        if (v != null) _onTenureUnitChanged(v);
+      },
+      child: Row(
+        children: _TenureUnit.values.map((unit) {
+          return Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => _onTenureUnitChanged(unit),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Radio<_TenureUnit>(
+                    value: unit,
+                    activeColor: _accent,
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  Flexible(
+                    child: Text(
+                      unit.label.tr,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: _tenureUnit == unit
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        color: _tenureUnit == unit
+                            ? context.text
+                            : context.textSub,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    ),
+  );
+
+  Widget _tenureSlider() {
+    switch (_tenureUnit) {
+      case _TenureUnit.years:
+        return SliderInputCard(
+          key: const ValueKey('fd_tenure_years'),
+          label: 'Tenure (Years)'.tr,
+          value: _tenureValue.clamp(1, 30),
+          min: 1,
+          max: 30,
+          divisions: 29,
+          color: const Color(0xFF6366F1),
+          minLabel: '1 yr',
+          maxLabel: '30 yr',
+          suffix: ' yr',
+          onChanged: (v) => setState(() => _tenureValue = v),
+        );
+      case _TenureUnit.months:
+        return SliderInputCard(
+          key: const ValueKey('fd_tenure_months'),
+          label: 'Tenure (Months)'.tr,
+          value: _tenureValue.clamp(1, 120),
+          min: 1,
+          max: 120,
+          divisions: 119,
+          color: const Color(0xFF6366F1),
+          minLabel: '1 mo',
+          maxLabel: '120 mo',
+          suffix: ' mo',
+          onChanged: (v) => setState(() => _tenureValue = v),
+        );
+      case _TenureUnit.days:
+        return SliderInputCard(
+          key: const ValueKey('fd_tenure_days'),
+          label: 'Tenure (Days)'.tr,
+          value: _tenureValue.clamp(7, 3650),
+          min: 7,
+          max: 3650,
+          divisions: 364,
+          color: const Color(0xFF6366F1),
+          minLabel: '7 d',
+          maxLabel: '3650 d',
+          suffix: ' d',
+          onChanged: (v) => setState(() => _tenureValue = v),
+        );
+    }
+  }
 
   Widget _freqSelector() => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -209,37 +418,66 @@ class _FDCalculatorScreenState extends State<FDCalculatorScreen> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: context.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Text('Compounding Frequency'.tr,
-              style: TextStyle(fontSize: 12, color: context.textSub)),
-        ),
-        const SizedBox(height: 12),
-        Row(children: _freqLabels.entries.map((e) => Expanded(
-          child: GestureDetector(
-            onTap: () => setState(() => _compFreq = e.key),
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(
-                color: _compFreq == e.key ? _accent : context.card,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(e.value, textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500,
-                      color: _compFreq == e.key ? Colors.white : context.textSub)),
+        Text('Type of Fixed Deposit'.tr,
+            style: TextStyle(fontSize: 12, color: context.textSub)),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<_FdType>(
+          initialValue: _fdType,
+          isExpanded: true,
+          dropdownColor: context.card,
+          iconEnabledColor: _accent,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: context.text,
+          ),
+          decoration: InputDecoration(
+            isDense: true,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            filled: true,
+            fillColor: context.bg,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: context.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: context.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: _accent, width: 1.5),
             ),
           ),
-        )).toList()),
+          items: _FdType.values
+              .map((type) => DropdownMenuItem<_FdType>(
+                    value: type,
+                    child: Text(type.label),
+                  ))
+              .toList(),
+          onChanged: (val) {
+            if (val != null) setState(() => _fdType = val);
+          },
+        ),
       ]),
     ),
   );
 
   Widget _breakdown() {
+    final payout = _periodicPayout;
     final rows = [
+      ('Type of FD'.tr, _fdType.label, context.text),
       ('Principal amount'.tr, AppSettings.instance.formatRupee(_principal, noDecimals: true), context.text),
-      ('Total investment period'.tr, '${_months.toInt()} months', context.text),
+      ('Total investment period'.tr, _tenureSummary, context.text),
+      if (payout != null)
+        (_payoutPeriodLabel, AppSettings.instance.formatRupee(payout, noDecimals: true), _accent),
       ('Interest earned'.tr, AppSettings.instance.formatRupee(_interest, noDecimals: true), const Color(0xFF059669)),
-      ('Maturity amount'.tr, AppSettings.instance.formatRupee(_maturity, noDecimals: true), const Color(0xFF059669)),
+      (
+        _fdType.isPayout ? 'Total value (P + Interest)'.tr : 'Maturity amount'.tr,
+        AppSettings.instance.formatRupee(_maturity, noDecimals: true),
+        const Color(0xFF059669)
+      ),
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -257,8 +495,15 @@ class _FDCalculatorScreenState extends State<FDCalculatorScreen> {
             decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: context.border))),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Text(r.$1, style: TextStyle(fontSize: 12, color: context.textSub)),
-              Text(r.$2, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: r.$3)),
+              Flexible(child: Text(r.$1, style: TextStyle(fontSize: 12, color: context.textSub))),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  r.$2,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: r.$3),
+                ),
+              ),
             ]),
           )),
         ]),
@@ -267,23 +512,26 @@ class _FDCalculatorScreenState extends State<FDCalculatorScreen> {
   }
 
   Widget _amortizationTable() {
-    final int totalMonths = _months.toInt();
-    
+    final int totalMonths = max(1, (_tenureYears * 12.0).ceil());
+    final double r = _rate / 100.0;
     double balance = _principal;
-    final r = _rate / 100 / _compFreq;
-    
+
     const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     final now = DateTime.now();
 
     final Map<int, List<Map<String, dynamic>>> byYear = {};
     for (int i = 0; i < totalMonths; i++) {
-      final date = DateTime(now.year, now.month + i - 1 + 1);
+      final date = DateTime(now.year, now.month + i);
       final prevBalance = balance;
-      
-      final periods = (i + 1) / 12 * _compFreq;
-      balance = _principal * pow(1 + r, periods);
+      final elapsedYears = min(_tenureYears, (i + 1) / 12.0);
+
+      if (_fdType == _FdType.cumulative) {
+        balance = _principal * pow(1 + r / 4.0, 4.0 * elapsedYears);
+      } else {
+        balance = _principal + _principal * r * elapsedYears;
+      }
       final interest = balance - prevBalance;
-      
+
       byYear.putIfAbsent(date.year, () => []).add({
         'monthName': monthNames[date.month - 1],
         'interest': interest,
