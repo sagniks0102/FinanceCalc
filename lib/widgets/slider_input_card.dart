@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/responsive.dart';
 
 class SliderInputCard extends StatefulWidget {
   final String label;
@@ -111,8 +112,11 @@ class _SliderInputCardState extends State<SliderInputCard> {
 
   @override
   Widget build(BuildContext context) {
+    final fieldWidth = context.rSpace(120).clamp(100.0, 152.0);
+    final padH = context.rSpace(16).clamp(12.0, 20.0);
+
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      padding: EdgeInsets.fromLTRB(padH, 14, padH, 12),
       decoration: BoxDecoration(
         color: context.card,
         borderRadius: BorderRadius.circular(16),
@@ -129,7 +133,7 @@ class _SliderInputCardState extends State<SliderInputCard> {
             ),
             const SizedBox(width: 8),
             SizedBox(
-              width: 120,
+              width: fieldWidth,
               child: TextField(
                 controller: _ctrl,
                 focusNode: _focus,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
+import '../utils/responsive.dart';
 
 class CalculatorCard extends StatefulWidget {
   final String label;
@@ -48,6 +49,10 @@ class _CalculatorCardState extends State<CalculatorCard>
 
   @override
   Widget build(BuildContext context) {
+    final circleSize = context.rSpace(68).clamp(56.0, 84.0);
+    final iconSize = context.rIcon(28).clamp(22.0, 34.0);
+    final labelWidth = context.rSpace(72).clamp(62.0, 96.0);
+
     return GestureDetector(
       onTap: widget.onTap,
       onTapDown: _onTapDown,
@@ -59,8 +64,8 @@ class _CalculatorCardState extends State<CalculatorCard>
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 68,
-              height: 68,
+              width: circleSize,
+              height: circleSize,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
@@ -76,21 +81,21 @@ class _CalculatorCardState extends State<CalculatorCard>
                   ),
                 ],
               ),
-              child: Icon(widget.icon, color: Colors.white, size: 28),
+              child: Icon(widget.icon, color: Colors.white, size: iconSize),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: context.rSpace(8).clamp(6.0, 10.0)),
             SizedBox(
-              width: 72,
+              width: labelWidth,
               child: Text(
                 widget.label,
                 textAlign: TextAlign.center,
                 maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  // color: context.textSub,
                   color: context.textSub,
                   fontSize: 11,
-                  height: 1.3,
+                  height: 1.25,
                 ),
               ),
             ),

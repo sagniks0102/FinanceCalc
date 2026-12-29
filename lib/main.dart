@@ -7,6 +7,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'screens/home_screen.dart';
 import 'utils/app_settings.dart';
 import 'utils/app_theme.dart';
+import 'utils/responsive.dart';
 import 'utils/iap_service.dart';
 import 'utils/remote_config_service.dart';
 import 'firebase_options.dart';
@@ -82,6 +83,8 @@ class FinCalcApp extends StatelessWidget {
 
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
+          builder: (context, child) =>
+              Responsive.applyGlobal(context, child ?? const SizedBox.shrink()),
           home: const HomeScreen(),
         ),
       ),

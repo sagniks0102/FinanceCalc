@@ -9,6 +9,7 @@ import '../models/saved_calculation.dart';
 import '../providers/saved_calculations_provider.dart';
 import '../utils/app_settings.dart';
 import '../utils/app_theme.dart';
+import '../utils/responsive.dart';
 import '../utils/income_tax_2026.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../widgets/slider_input_card.dart';
@@ -1633,7 +1634,7 @@ class _IncomeTaxCalculatorScreenState extends State<IncomeTaxCalculatorScreen> {
                         Row(
                           children: [
                             SizedBox(
-                              width: 88,
+                              width: context.rSpace(88).clamp(74.0, 114.0),
                               child: Text(
                                 slice.rangeLabel,
                                 style: TextStyle(
@@ -2813,7 +2814,7 @@ class _RupeeFieldRowState extends State<_RupeeFieldRow> {
         ),
         const SizedBox(width: 10),
         SizedBox(
-          width: 112,
+          width: context.rSpace(112).clamp(96.0, 146.0),
           child: TextField(
             controller: _ctrl,
             focusNode: _focus,

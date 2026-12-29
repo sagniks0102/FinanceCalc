@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
+import '../utils/responsive.dart';
 
 class BreakdownColumn {
   final String title;
@@ -99,7 +100,8 @@ class _BreakdownTableState extends State<BreakdownTable> {
                     turns: _expanded ? 0.5 : 0,
                     duration: const Duration(milliseconds: 250),
                     child: Icon(Icons.keyboard_arrow_down_rounded,
-                        color: widget.accentColor, size: 22),
+                        color: widget.accentColor,
+                        size: context.rIcon(22).clamp(18.0, 28.0)),
                   ),
                 ],
               ),

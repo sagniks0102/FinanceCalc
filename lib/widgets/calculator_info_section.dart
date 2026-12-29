@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
+import '../utils/responsive.dart';
 
 // ─── Data Models ────────────────────────────────────────────────────────────
 
@@ -93,7 +94,9 @@ class CalculatorInfoSection extends StatelessWidget {
                   color: accentColor.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(Icons.info_outline_rounded, color: accentColor, size: 16),
+                child: Icon(Icons.info_outline_rounded,
+                    color: accentColor,
+                    size: context.rIcon(16).clamp(14.0, 22.0)),
               ),
               const SizedBox(width: 10),
               Text(

@@ -48,6 +48,7 @@ import 'bonds_overview_screen.dart';
 import '../utils/app_settings.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_theme.dart';
+import '../utils/responsive.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../widgets/mrec_ad_widget.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -915,6 +916,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _section(String title, List<_CalcItem> items) {
     if (_isGridView) {
       final isExpanded = _expandedSections.contains(title);
+      final cardWidth = context.rSpace(72).clamp(62.0, 96.0);
+      final rowHeight = context.rSpace(116).clamp(108.0, 148.0);
+      final cardGap = context.rSpace(16).clamp(12.0, 22.0);
       return Container(
         width: double.infinity,
         margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -997,14 +1001,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   ? CrossFadeState.showSecond
                   : CrossFadeState.showFirst,
               firstChild: SizedBox(
-                height: 112,
+                height: rowHeight,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 16),
+                  separatorBuilder: (_, __) => SizedBox(width: cardGap),
                   itemBuilder: (_, i) => SizedBox(
-                    width: 72,
+                    width: cardWidth,
                     child: CalculatorCard(
                       label: items[i].label,
                       icon: items[i].icon,
@@ -1017,13 +1021,13 @@ class _HomeScreenState extends State<HomeScreen> {
               secondChild: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Wrap(
-                  spacing: 20,
-                  runSpacing: 20,
+                  spacing: cardGap,
+                  runSpacing: cardGap,
                   alignment: WrapAlignment.start,
                   children: items
                       .map(
                         (item) => SizedBox(
-                          width: 72,
+                          width: cardWidth,
                           child: CalculatorCard(
                             label: item.label,
                             icon: item.icon,
@@ -1078,8 +1082,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         // ── Gradient badge with icon + abbreviation ──
                         Container(
-                          height: 40,
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          height: context.rSpace(40).clamp(34.0, 50.0),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: context.rSpace(10).clamp(8.0, 14.0)),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
@@ -1092,7 +1097,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(item.icon, color: Colors.white, size: 18),
+                              Icon(item.icon,
+                                  color: Colors.white,
+                                  size: context.rIcon(18).clamp(15.0, 24.0)),
                               const SizedBox(width: 6),
                               Text(
                                 abbr,
