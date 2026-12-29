@@ -1402,25 +1402,40 @@ class _IncomeTaxCalculatorScreenState extends State<IncomeTaxCalculatorScreen> {
                 setState(() => _input = _input.copyWith(basicPlusDaForNps: v)),
           ),
           const SizedBox(height: 6),
-          Row(
-            children: [
-              Text('Employer Type:',
-                  style: TextStyle(fontSize: 12, color: context.textSub)),
-              const Spacer(),
-              ChoiceChip(
-                label: const Text('Private (10% Old)'),
-                selected: _input.employerType == EmployerType.private,
-                onSelected: (_) => setState(() =>
-                    _input = _input.copyWith(employerType: EmployerType.private)),
-              ),
-              const SizedBox(width: 6),
-              ChoiceChip(
-                label: const Text('Govt (14%)'),
-                selected: _input.employerType == EmployerType.government,
-                onSelected: (_) => setState(() => _input =
-                    _input.copyWith(employerType: EmployerType.government)),
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                Text('Employer Type:',
+                    style: TextStyle(fontSize: 12, color: context.textSub)),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Private (10% Old)',
+                          style: TextStyle(fontSize: 11.5)),
+                      visualDensity: VisualDensity.compact,
+                      selected: _input.employerType == EmployerType.private,
+                      onSelected: (_) => setState(() => _input =
+                          _input.copyWith(employerType: EmployerType.private)),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Govt (14%)',
+                          style: TextStyle(fontSize: 11.5)),
+                      visualDensity: VisualDensity.compact,
+                      selected: _input.employerType == EmployerType.government,
+                      onSelected: (_) => setState(() => _input =
+                          _input.copyWith(employerType: EmployerType.government)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           _divider(),
           _RupeeFieldRow(
