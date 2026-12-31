@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -15,7 +16,7 @@ import 'package:provider/provider.dart';
 import 'providers/saved_calculations_provider.dart';
 
 Future<void> main() async {
-  // Required for Firebase
+  // Required for Firebase and plugins
   WidgetsFlutterBinding.ensureInitialized();
 
   // Initialize Firebase
@@ -23,29 +24,18 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Initialize AdMob SDK
-  await MobileAds.instance.initialize();
-
-  // Only register test device in debug builds to prevent invalid traffic bans
-  if (kDebugMode) {
-    RequestConfiguration configuration = RequestConfiguration(
-      testDeviceIds: ["ACDE6C26ACF49DF92BD048225A3E6966"]
-    );
-    MobileAds.instance.updateRequestConfiguration(configuration);
-  }
-
-  // Send all Flutter errors to Crashlytics
+  // Send all Flutter framework errors to Crashlytics
   FlutterError.onError =
       FirebaseCrashlytics.instance.recordFlutterFatalError;
 
-  // Load premium status from local storage before showing any UI
+  // Send all uncaught asynchronous errors to Crashlytics
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
+
+  // Load persisted settings and premium status from local storage before showing UI
   await AppSettings.instance.loadPremiumStatus();
-
-  // Initialize IAP and restore any prior purchases
-  await IAPService.instance.initialize();
-
-  // Initialize Remote Config
-  await RemoteConfigService.instance.initialize();
 
   runApp(
     MultiProvider(
@@ -55,6 +45,42 @@ Future<void> main() async {
       child: const FinCalcApp(),
     ),
   );
+
+  // Initialize network/SDK services in the background so cold start never stalls
+  unawaited(_initBackgroundServices());
+}
+
+Future<void> _initBackgroundServices() async {
+  // Initialize AdMob SDK
+  try {
+    await MobileAds.instance.initialize();
+    // Only register test device in debug builds to prevent invalid traffic bans
+    if (kDebugMode) {
+      final configuration = RequestConfiguration(
+        testDeviceIds: const ["ACDE6C26ACF49DF92BD048225A3E6966"],
+      );
+      await MobileAds.instance.updateRequestConfiguration(configuration);
+    }
+  } catch (e, stack) {
+    debugPrint('AdMob initialization failed — $e');
+    FirebaseCrashlytics.instance.recordError(e, stack, fatal: false);
+  }
+
+  // Initialize IAP and restore any prior purchases
+  try {
+    await IAPService.instance.initialize();
+  } catch (e, stack) {
+    debugPrint('IAP initialization failed — $e');
+    FirebaseCrashlytics.instance.recordError(e, stack, fatal: false);
+  }
+
+  // Initialize Remote Config (uses defaults immediately, fetches with short timeout)
+  try {
+    await RemoteConfigService.instance.initialize();
+  } catch (e, stack) {
+    debugPrint('Remote Config initialization failed — $e');
+    FirebaseCrashlytics.instance.recordError(e, stack, fatal: false);
+  }
 }
 
 class FinCalcApp extends StatelessWidget {

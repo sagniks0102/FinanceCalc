@@ -52,10 +52,9 @@ class _PremiumScreenState extends State<PremiumScreen>
     if (_isRestoring) return;
     setState(() => _isRestoring = true);
     try {
-      await IAPService.instance.restorePurchases();
+      final restored = await IAPService.instance.restorePurchases();
       if (mounted) {
-        final isPremium = AppSettings.instance.isPremium.value;
-        if (isPremium) {
+        if (restored) {
           _snack('Purchase restored! Ads removed ✓');
         } else {
           _snack('No previous purchase found.', isError: true);

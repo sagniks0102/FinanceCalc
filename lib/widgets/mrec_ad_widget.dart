@@ -15,43 +15,82 @@ class MrecAdWidget extends StatefulWidget {
 class _MrecAdWidgetState extends State<MrecAdWidget> {
   BannerAd? _mrecAd;
   bool _isLoaded = false;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    AppSettings.instance.isPremium.addListener(_onPremiumChanged);
+  }
+
+  void _onPremiumChanged() {
+    if (AppSettings.instance.isPremium.value) {
+      _disposeAd();
+      if (mounted) setState(() {});
+    }
+  }
+
+  void _disposeAd() {
+    _mrecAd?.dispose();
+    _mrecAd = null;
+    _isLoaded = false;
+    _isLoading = false;
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Load once — skip if already loaded
-    if (_mrecAd == null) {
+    if (_mrecAd == null && !_isLoading) {
       _loadAd();
     }
   }
 
   Future<void> _loadAd() async {
-    final ad = BannerAd(
-      adUnitId: AdHelper.bannerAdUnitId,
-      size: AdSize.mediumRectangle,
-      request: const AdRequest(),
-      listener: BannerAdListener(
-        onAdLoaded: (_) {
-          if (mounted) {
-            setState(() {
-              _isLoaded = true;
-            });
-          }
-        },
-        onAdFailedToLoad: (ad, error) {
-          debugPrint('MrecAdWidget: Failed to load — ${error.message}');
-          ad.dispose();
-        },
-      ),
-    );
+    if (AppSettings.instance.isPremium.value ||
+        !RemoteConfigService.instance.showBannerAd) {
+      return;
+    }
 
-    await ad.load();
-    _mrecAd = ad;
+    _isLoading = true;
+
+    try {
+      final ad = BannerAd(
+        adUnitId: AdHelper.bannerAdUnitId,
+        size: AdSize.mediumRectangle,
+        request: const AdRequest(),
+        listener: BannerAdListener(
+          onAdLoaded: (loadedAd) {
+            if (!mounted || AppSettings.instance.isPremium.value) {
+              loadedAd.dispose();
+              _isLoading = false;
+              return;
+            }
+            setState(() {
+              _mrecAd = loadedAd as BannerAd;
+              _isLoaded = true;
+              _isLoading = false;
+            });
+          },
+          onAdFailedToLoad: (failedAd, error) {
+            debugPrint('MrecAdWidget: Failed to load — ${error.message}');
+            failedAd.dispose();
+            _isLoading = false;
+            _isLoaded = false;
+          },
+        ),
+      );
+
+      await ad.load();
+    } catch (e) {
+      debugPrint('MrecAdWidget: Unexpected error loading ad — $e');
+      _isLoading = false;
+    }
   }
 
   @override
   void dispose() {
-    _mrecAd?.dispose();
+    AppSettings.instance.isPremium.removeListener(_onPremiumChanged);
+    _disposeAd();
     super.dispose();
   }
 
