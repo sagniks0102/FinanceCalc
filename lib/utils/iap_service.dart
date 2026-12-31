@@ -23,41 +23,58 @@ class IAPService {
 
   /// Whether the store is available on this device.
   bool _available = false;
+  bool _initialized = false;
+  Completer<bool>? _restoreCompleter;
 
   // ── Initialize ────────────────────────────────────────────────────────
 
   Future<void> initialize() async {
-    _available = await _iap.isAvailable();
-    if (!_available) {
-      debugPrint('IAPService: Store not available');
-      return;
+    if (_initialized) return;
+    _initialized = true;
+
+    try {
+      _available = await _iap.isAvailable();
+      if (!_available) {
+        debugPrint('IAPService: Store not available');
+        return;
+      }
+
+      // Listen for purchase updates from the billing SDK
+      _subscription = _iap.purchaseStream.listen(
+        _onPurchaseUpdate,
+        onError: (e) {
+          debugPrint('IAPService: purchaseStream error — $e');
+          _completeRestore(false);
+        },
+      );
+
+      // Load product details from Play Console
+      await _loadProduct();
+
+      // Restore any prior purchases (e.g. after reinstall)
+      await _iap.restorePurchases();
+    } catch (e) {
+      debugPrint('IAPService: initialize error — $e');
     }
-
-    // Listen for purchase updates from the billing SDK
-    _subscription = _iap.purchaseStream.listen(
-      _onPurchaseUpdate,
-      onError: (e) => debugPrint('IAPService: purchaseStream error — $e'),
-    );
-
-    // Load product details from Play Console
-    await _loadProduct();
-
-    // Restore any prior purchases (e.g. after reinstall)
-    await _iap.restorePurchases();
   }
 
   Future<void> _loadProduct() async {
-    final response = await _iap.queryProductDetails({_productId});
-    if (response.error != null) {
-      debugPrint('IAPService: queryProductDetails error — ${response.error}');
-      return;
+    try {
+      final response = await _iap.queryProductDetails({_productId});
+      if (response.error != null) {
+        debugPrint('IAPService: queryProductDetails error — ${response.error}');
+        return;
+      }
+      if (response.productDetails.isEmpty) {
+        debugPrint('IAPService: No products found for id=$_productId');
+        return;
+      }
+      _product = response.productDetails.first;
+      debugPrint(
+          'IAPService: Product loaded — ${_product!.title} ${_product!.price}');
+    } catch (e) {
+      debugPrint('IAPService: _loadProduct error — $e');
     }
-    if (response.productDetails.isEmpty) {
-      debugPrint('IAPService: No products found for id=$_productId');
-      return;
-    }
-    _product = response.productDetails.first;
-    debugPrint('IAPService: Product loaded — ${_product!.title} ${_product!.price}');
   }
 
   // ── Purchase ──────────────────────────────────────────────────────────
@@ -89,9 +106,39 @@ class IAPService {
   }
 
   /// Manually triggers purchase restore (e.g. from "Restore Purchase" button).
-  Future<void> restorePurchases() async {
-    if (!_available) return;
-    await _iap.restorePurchases();
+  /// Waits briefly for Play Billing to emit restored purchases on [purchaseStream]
+  /// so callers don't race against the async stream and show a false negative.
+  Future<bool> restorePurchases({
+    Duration timeout = const Duration(seconds: 4),
+  }) async {
+    if (!_available) {
+      return AppSettings.instance.isPremium.value;
+    }
+    if (AppSettings.instance.isPremium.value) {
+      return true;
+    }
+
+    _restoreCompleter = Completer<bool>();
+    try {
+      await _iap.restorePurchases();
+    } catch (e) {
+      debugPrint('IAPService: restorePurchases error — $e');
+      _completeRestore(false);
+    }
+
+    final restored = await _restoreCompleter!.future.timeout(
+      timeout,
+      onTimeout: () => AppSettings.instance.isPremium.value,
+    );
+    _restoreCompleter = null;
+    return restored;
+  }
+
+  void _completeRestore(bool value) {
+    final completer = _restoreCompleter;
+    if (completer != null && !completer.isCompleted) {
+      completer.complete(value);
+    }
   }
 
   // ── Purchase stream handler ───────────────────────────────────────────
@@ -112,15 +159,18 @@ class IAPService {
       case PurchaseStatus.restored:
         // Deliver the benefit
         await AppSettings.instance.setPremium(true);
+        _completeRestore(true);
         debugPrint('IAPService: Premium activated ✓');
         break;
 
       case PurchaseStatus.error:
         debugPrint('IAPService: Purchase error — ${purchase.error?.message}');
+        _completeRestore(false);
         break;
 
       case PurchaseStatus.canceled:
         debugPrint('IAPService: Purchase canceled');
+        _completeRestore(false);
         break;
 
       case PurchaseStatus.pending:
@@ -138,5 +188,6 @@ class IAPService {
 
   void dispose() {
     _subscription?.cancel();
+    _completeRestore(false);
   }
 }
