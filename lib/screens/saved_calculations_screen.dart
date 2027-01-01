@@ -38,8 +38,16 @@ import 'td_calculator.dart';
 import 'ups_calculator.dart';
 import 'weight_price_calculator.dart';
 
-class SavedCalculationsScreen extends StatelessWidget {
+class SavedCalculationsScreen extends StatefulWidget {
   const SavedCalculationsScreen({super.key});
+
+  @override
+  State<SavedCalculationsScreen> createState() =>
+      _SavedCalculationsScreenState();
+}
+
+class _SavedCalculationsScreenState extends State<SavedCalculationsScreen> {
+  String _selectedType = 'All';
 
   Widget? _buildScreenFor(String type, Map<String, dynamic> inputs) {
     switch (type) {
@@ -166,95 +174,166 @@ class SavedCalculationsScreen extends StatelessWidget {
             );
           }
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: provider.calculations.length,
-            itemBuilder: (context, index) {
-              final calc = provider.calculations[index];
-              return GestureDetector(
-                onTap: () {
-                  final inputs =
-                      jsonDecode(calc.inputsJson) as Map<String, dynamic>;
-                  final screen = _buildScreenFor(calc.type, inputs);
-                  if (screen != null) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => screen),
+          final counts = <String, int>{};
+          for (final calc in provider.calculations) {
+            counts[calc.type] = (counts[calc.type] ?? 0) + 1;
+          }
+          final sortedTypes = counts.keys.toList()..sort();
+          final availableTypes = ['All', ...sortedTypes];
+          final activeFilter =
+              availableTypes.contains(_selectedType) ? _selectedType : 'All';
+
+          final filtered = activeFilter == 'All'
+              ? provider.calculations
+              : provider.calculations
+                  .where((c) => c.type == activeFilter)
+                  .toList();
+
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: context.card,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: context.border),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: activeFilter,
+                      isExpanded: true,
+                      dropdownColor: context.card,
+                      icon: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: context.textSub,
+                      ),
+                      style: TextStyle(
+                        color: context.text,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      items: availableTypes.map((type) {
+                        final count = type == 'All'
+                            ? provider.calculations.length
+                            : (counts[type] ?? 0);
+                        return DropdownMenuItem<String>(
+                          value: type,
+                          child: Text(
+                            '$type ($count)',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => _selectedType = value);
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: filtered.length,
+                  itemBuilder: (context, index) {
+                    final calc = filtered[index];
+                    return GestureDetector(
+                      onTap: () {
+                        final inputs =
+                            jsonDecode(calc.inputsJson) as Map<String, dynamic>;
+                        final screen = _buildScreenFor(calc.type, inputs);
+                        if (screen != null) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => screen),
+                          );
+                        }
+                      },
+                      child: Card(
+                        color: context.card,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(color: context.border),
+                        ),
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      calc.title,
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          color: context.text),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF10B981)
+                                          .withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      calc.type,
+                                      style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF10B981)),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                calc.resultSummary,
+                                style: TextStyle(
+                                    fontSize: 14, color: context.textSub),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    '${calc.date.day}/${calc.date.month}/${calc.date.year}',
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        color: context.textSub
+                                            .withValues(alpha: 0.5)),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete_outline,
+                                        color: Colors.redAccent, size: 20),
+                                    onPressed: () {
+                                      _showDeleteConfirmation(
+                                          context, calc.id!, provider);
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     );
-                  }
-                },
-                child: Card(
-                  color: context.card,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(color: context.border),
-                  ),
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              calc.title,
-                              style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: context.text),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              calc.type,
-                              style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF10B981)),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        calc.resultSummary,
-                        style: TextStyle(fontSize: 14, color: context.textSub),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '${calc.date.day}/${calc.date.month}/${calc.date.year}',
-                            style: TextStyle(
-                                fontSize: 12,
-                                color: context.textSub.withValues(alpha: 0.5)),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline,
-                                color: Colors.redAccent, size: 20),
-                            onPressed: () {
-                              _showDeleteConfirmation(context, calc.id!, provider);
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                  },
                 ),
-                ),
-              );
-            },
+              ),
+            ],
           );
         },
       ),
