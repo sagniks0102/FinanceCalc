@@ -16,6 +16,10 @@ class ShareBtn extends StatelessWidget {
     this.padding = const EdgeInsets.only(right: 8),
   });
 
+  /// Google Play Store link appended to shared calculation results.
+  static const String appLink =
+      'https://play.google.com/store/apps/details?id=com.nexivo.financecalc';
+
   /// Shares a clean plain-text summary of the calculation via the OS share sheet.
   static void shareResult({
     required String type,
@@ -35,6 +39,11 @@ class ShareBtn extends StatelessWidget {
         buffer.writeln('• ${_humanizeKey(key)}: $value');
       });
     }
+
+    buffer
+      ..writeln()
+      ..writeln('Calculated using Finance Calculator:')
+      ..writeln(appLink);
 
     Share.share(buffer.toString().trim(), subject: '$type Result');
   }

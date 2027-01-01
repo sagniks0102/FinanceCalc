@@ -155,7 +155,10 @@ class _IncomeTaxCalculatorScreenState extends State<IncomeTaxCalculatorScreen> {
       ..writeln('  Surcharge          : ${_fmtRs(c.newRegime.surcharge)}')
       ..writeln('  Health & Ed Cess 4%: ${_fmtRs(c.newRegime.cess)}')
       ..writeln('  TOTAL TAX PAYABLE  : ${_fmtRs(c.newRegime.totalTax)} (${c.newRegime.effectiveRateOnGtiPercent.toStringAsFixed(1)}%)')
-      ..writeln('  Suggested Mo. TDS  : ${_fmtRs(c.newRegime.monthlyTds)}');
+      ..writeln('  Suggested Mo. TDS  : ${_fmtRs(c.newRegime.monthlyTds)}')
+      ..writeln('')
+      ..writeln('Calculated using Finance Calculator:')
+      ..writeln('https://play.google.com/store/apps/details?id=com.nexivo.financecalc');
 
     Share.share(report.toString(), subject: 'FY 2026-27 Income Tax Report');
   }
