@@ -54,7 +54,7 @@ import '../widgets/mrec_ad_widget.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../utils/ad_helper.dart';
 import '../utils/remote_config_service.dart';
-import 'premium_screen.dart';
+// import 'premium_screen.dart'; // Disabled for ad-only launch; uncomment when enabling IAP
 import '../widgets/calculator_search_delegate.dart';
 
 class HomeScreen extends StatefulWidget {
