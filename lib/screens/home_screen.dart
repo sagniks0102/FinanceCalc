@@ -102,32 +102,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _navigate(Widget screen, {bool showAd = true}) async {
-    // 1. Push the target calculator screen with a smooth fade + subtle slide transition
+    // 1. Push the target calculator screen using the default Material page transition
     await Navigator.push(
       context,
-      PageRouteBuilder<void>(
-        pageBuilder: (_, __, ___) => screen,
-        transitionDuration: const Duration(milliseconds: 280),
-        reverseTransitionDuration: const Duration(milliseconds: 220),
-        transitionsBuilder: (_, animation, __, child) {
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
-          );
-          final slide = Tween<Offset>(
-            begin: const Offset(0.06, 0.0),
-            end: Offset.zero,
-          ).animate(curved);
-          return FadeTransition(
-            opacity: curved,
-            child: SlideTransition(
-              position: slide,
-              child: child,
-            ),
-          );
-        },
-      ),
+      MaterialPageRoute<void>(builder: (_) => screen),
     );
 
     // 2. Skip ad entirely for premium users or if disabled in remote config or if showAd is false
@@ -1115,19 +1093,21 @@ class _HomeScreenState extends State<HomeScreen> {
               children: items.map((item) {
                 final abbr = _getAbbr(item.label);
                 final fullForm = _getFullForm(item.label);
-                return GestureDetector(
-                  onTap: item.onTap,
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 6),
-                    decoration: BoxDecoration(
-                      color: context.card,
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Material(
+                    color: context.card,
+                    borderRadius: BorderRadius.circular(10),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: item.onTap,
                       borderRadius: BorderRadius.circular(10),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
-                    child: Row(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        child: Row(
                       children: [
                         // ── Gradient badge with icon + abbreviation ──
                         Container(
@@ -1174,6 +1154,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       ],
+                    ),
+                      ),
                     ),
                   ),
                 );
