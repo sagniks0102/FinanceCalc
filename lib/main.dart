@@ -6,10 +6,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'screens/home_screen.dart';
+import 'utils/ad_helper.dart';
 import 'utils/app_settings.dart';
 import 'utils/app_theme.dart';
 import 'utils/responsive.dart';
-import 'utils/iap_service.dart';
+// import 'utils/iap_service.dart'; // Disabled for ad-only launch; re-enable when adding IAP
 import 'utils/remote_config_service.dart';
 import 'firebase_options.dart';
 import 'package:provider/provider.dart';
@@ -61,18 +62,19 @@ Future<void> _initBackgroundServices() async {
       );
       await MobileAds.instance.updateRequestConfiguration(configuration);
     }
+    AdHelper.markInitialized();
   } catch (e, stack) {
     debugPrint('AdMob initialization failed — $e');
     FirebaseCrashlytics.instance.recordError(e, stack, fatal: false);
   }
 
-  // Initialize IAP and restore any prior purchases
-  try {
-    await IAPService.instance.initialize();
-  } catch (e, stack) {
-    debugPrint('IAP initialization failed — $e');
-    FirebaseCrashlytics.instance.recordError(e, stack, fatal: false);
-  }
+  // IAP is disabled for now (ad-only launch). Re-enable when adding in-app purchases.
+  // try {
+  //   await IAPService.instance.initialize();
+  // } catch (e, stack) {
+  //   debugPrint('IAP initialization failed — $e');
+  //   FirebaseCrashlytics.instance.recordError(e, stack, fatal: false);
+  // }
 
   // Initialize Remote Config (uses defaults immediately, fetches with short timeout)
   try {

@@ -1,7 +1,21 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class AdHelper {
+  // ── SDK Readiness Gate ───────────────────────────────────────────────
+  static final Completer<void> _sdkReady = Completer<void>();
+
+  /// Completes once [MobileAds.instance.initialize] has finished.
+  static Future<void> get whenReady => _sdkReady.future;
+
+  /// Marks the Mobile Ads SDK as initialized so queued ad loads can proceed.
+  static void markInitialized() {
+    if (!_sdkReady.isCompleted) {
+      _sdkReady.complete();
+    }
+  }
+
   // ── Production Ad Unit IDs ───────────────────────────────────────────
   static const String _prodBannerAdUnitId =
       'ca-app-pub-5498464777813614/1122714869';

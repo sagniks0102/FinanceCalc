@@ -79,7 +79,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _loadAd();
+    AdHelper.whenReady.then((_) {
+      if (mounted) _loadAd();
+    });
   }
 
   void _loadAd() {
@@ -90,6 +92,11 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     AdHelper.loadInterstitial(
       onLoaded: (ad) {
+        if (!mounted || AppSettings.instance.isPremium.value) {
+          ad?.dispose();
+          return;
+        }
+        _interstitialAd?.dispose();
         _interstitialAd = ad;
       },
     );
@@ -260,7 +267,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 IconButton(
                   tooltip: 'Saved Calculations'.tr,
                   icon: Icon(Icons.save_outlined, color: context.text),
-                  onPressed: () => _navigate(const SavedCalculationsScreen()),
+                  onPressed: () =>
+                      _navigate(const SavedCalculationsScreen(), showAd: false),
                 ),
                 IconButton(
                   icon: Icon(Icons.search_rounded, color: context.text),
@@ -753,16 +761,16 @@ class _HomeScreenState extends State<HomeScreen> {
             'Saved Calculations'.tr,
             () {
               Navigator.pop(context);
-              _navigate(const SavedCalculationsScreen());
+              _navigate(const SavedCalculationsScreen(), showAd: false);
             },
           ),
           _dTile(Icons.description_rounded, 'Documents Required'.tr, () {
             Navigator.pop(context);
-            _navigate(const DocumentsRequiredScreen());
+            _navigate(const DocumentsRequiredScreen(), showAd: false);
           }),
           _dTile(Icons.settings_rounded, 'Settings'.tr, () {
             Navigator.pop(context);
-            _navigate(const SettingsScreen());
+            _navigate(const SettingsScreen(), showAd: false);
           }),
 
           Divider(color: context.border, height: 28, indent: 16, endIndent: 16),
