@@ -4,10 +4,12 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 import '../utils/financial_math.dart';
 
 class KVPCalculatorScreen extends StatefulWidget {
-  const KVPCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const KVPCalculatorScreen({super.key, this.initialData});
   @override
   State<KVPCalculatorScreen> createState() => _KVPCalculatorScreenState();
 }
@@ -34,6 +36,27 @@ class _KVPCalculatorScreenState extends State<KVPCalculatorScreen> {
   double get _maturity => _investment * 2;
   double get _interest => _investment;
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['investment'] is num) _investment = (d['investment'] as num).toDouble();
+      if (d['rate'] is num) _rate = (d['rate'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'KVP Calculator',
+      inputs: {'investment': _investment, 'rate': _rate},
+      resultSummary: 'Maturity: ${AppSettings.instance.formatShort(_maturity)} | Doubles in ${_yearsToDouble}y ${_remainingMonths}m',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -45,7 +68,7 @@ class _KVPCalculatorScreenState extends State<KVPCalculatorScreen> {
             child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: context.text.withValues(alpha: 0.1), shape: BoxShape.circle),
               child: Icon(Icons.arrow_back, color: context.text, size: 20))),
           title: Text('KVP Calculator', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(child: Column(children: [
             _resultCard(), _sliders(), _breakdown(),

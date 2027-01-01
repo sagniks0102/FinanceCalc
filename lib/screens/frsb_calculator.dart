@@ -4,9 +4,11 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class FRSBCalculatorScreen extends StatefulWidget {
-  const FRSBCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const FRSBCalculatorScreen({super.key, this.initialData});
   @override
   State<FRSBCalculatorScreen> createState() => _FRSBCalculatorScreenState();
 }
@@ -22,6 +24,27 @@ class _FRSBCalculatorScreenState extends State<FRSBCalculatorScreen> {
   double get _annualInterest => _investment * (_rate / 100);
   double get _totalInterest => _annualInterest * _tenureYears;
   double get _totalMaturity => _investment + _totalInterest;
+
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['investment'] is num) _investment = (d['investment'] as num).toDouble();
+      if (d['rate'] is num) _rate = (d['rate'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'FRSB Bonds Calculator',
+      inputs: {'investment': _investment, 'rate': _rate},
+      resultSummary: 'Half-Yearly: ${AppSettings.instance.formatShort(_halfYearlyInterest)} | Total: ${AppSettings.instance.formatShort(_totalMaturity)}',
+      accentColor: _accent,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +64,7 @@ class _FRSBCalculatorScreenState extends State<FRSBCalculatorScreen> {
             ),
           ),
           title: Text('Floating Rate Savings Bonds', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

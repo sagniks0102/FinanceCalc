@@ -5,9 +5,11 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class NSCCalculatorScreen extends StatefulWidget {
-  const NSCCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const NSCCalculatorScreen({super.key, this.initialData});
   @override
   State<NSCCalculatorScreen> createState() => _NSCCalculatorScreenState();
 }
@@ -23,6 +25,27 @@ class _NSCCalculatorScreenState extends State<NSCCalculatorScreen> {
   double get _maturity => _investment * pow(1 + _rate / 100, _tenure);
   double get _interest => _maturity - _investment;
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['investment'] is num) _investment = (d['investment'] as num).toDouble();
+      if (d['rate'] is num) _rate = (d['rate'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'NSC Calculator',
+      inputs: {'investment': _investment, 'rate': _rate},
+      resultSummary: 'Maturity: ${AppSettings.instance.formatShort(_maturity)} | Interest: ${AppSettings.instance.formatShort(_interest)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -34,7 +57,7 @@ class _NSCCalculatorScreenState extends State<NSCCalculatorScreen> {
             child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: context.text.withValues(alpha: 0.1), shape: BoxShape.circle),
               child: Icon(Icons.arrow_back, color: context.text, size: 20))),
           title: Text('NSC Calculator', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(child: Column(children: [
             _resultCard(), _sliders(), _breakdown(), _yearlyGrowth(),

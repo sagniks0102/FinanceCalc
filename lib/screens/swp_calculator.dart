@@ -7,10 +7,12 @@ import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 import '../utils/financial_math.dart';
 
 class SWPCalculatorScreen extends StatefulWidget {
-  const SWPCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const SWPCalculatorScreen({super.key, this.initialData});
 
   @override
   State<SWPCalculatorScreen> createState() => _SWPCalculatorScreenState();
@@ -67,6 +69,29 @@ class _SWPCalculatorScreenState extends State<SWPCalculatorScreen> {
 
   bool get _corpusExhausted => _swpResult.isExhausted;
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['corpus'] is num) _corpus = (d['corpus'] as num).toDouble();
+      if (d['withdrawal'] is num) _withdrawal = (d['withdrawal'] as num).toDouble();
+      if (d['rate'] is num) _rate = (d['rate'] as num).toDouble();
+      if (d['years'] is num) _years = (d['years'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'SWP Calculator',
+      inputs: {'corpus': _corpus, 'withdrawal': _withdrawal, 'rate': _rate, 'years': _years},
+      resultSummary: 'Withdrawn: ${AppSettings.instance.formatShort(_totalWithdrawn)} | Final: ${AppSettings.instance.formatShort(_finalCorpus)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -91,7 +116,7 @@ class _SWPCalculatorScreenState extends State<SWPCalculatorScreen> {
             'SWP Calculator'.tr,
             style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500),
           ),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

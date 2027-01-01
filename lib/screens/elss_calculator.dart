@@ -5,9 +5,11 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class ELSSCalculatorScreen extends StatefulWidget {
-  const ELSSCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const ELSSCalculatorScreen({super.key, this.initialData});
   @override
   State<ELSSCalculatorScreen> createState() => _ELSSCalculatorScreenState();
 }
@@ -29,6 +31,28 @@ class _ELSSCalculatorScreenState extends State<ELSSCalculatorScreen> {
   double get _returns => _maturity - _totalInvested;
   double get _taxSaved => (_monthly * 12).clamp(0, 150000) * 0.312; // ~31.2% for 30% slab + cess
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['monthly'] is num) _monthly = (d['monthly'] as num).toDouble();
+      if (d['rate'] is num) _rate = (d['rate'] as num).toDouble();
+      if (d['years'] is num) _years = (d['years'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'ELSS Calculator',
+      inputs: {'monthly': _monthly, 'rate': _rate, 'years': _years},
+      resultSummary: 'Maturity: ${AppSettings.instance.formatShort(_maturity)} | Returns: ${AppSettings.instance.formatShort(_returns)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -40,7 +64,7 @@ class _ELSSCalculatorScreenState extends State<ELSSCalculatorScreen> {
             child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: context.text.withValues(alpha: 0.1), shape: BoxShape.circle),
               child: Icon(Icons.arrow_back, color: context.text, size: 20))),
           title: Text('ELSS Calculator', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(child: Column(children: [
             _resultCard(), _sliders(), _breakdown(),

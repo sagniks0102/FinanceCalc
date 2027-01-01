@@ -6,9 +6,11 @@ import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class EMICalculatorScreen extends StatefulWidget {
-  const EMICalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const EMICalculatorScreen({super.key, this.initialData});
 
   @override
   State<EMICalculatorScreen> createState() => _EMICalculatorScreenState();
@@ -27,6 +29,28 @@ class _EMICalculatorScreenState extends State<EMICalculatorScreen> {
   double get _totalInterest => (_emi * _n) - _p;
   double get _totalAmount => _emi * _n;
   double get _interestFraction => _totalInterest / _totalAmount;
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['principal'] is num) _p = (d['principal'] as num).toDouble();
+      if (d['rate'] is num) _rate = (d['rate'] as num).toDouble();
+      if (d['years'] is num) _years = (d['years'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'EMI Calculator',
+      inputs: {'principal': _p, 'rate': _rate, 'years': _years},
+      resultSummary:
+          'EMI: ${AppSettings.instance.formatShort(_emi)}/mo | Total Int: ${AppSettings.instance.formatShort(_totalInterest)}',
+      accentColor: const Color(0xFF6366F1),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +76,9 @@ class _EMICalculatorScreenState extends State<EMICalculatorScreen> {
             'EMI Calculator'.tr,
             style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500),
           ),
+          actions: [
+            SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation),
+          ],
         ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),

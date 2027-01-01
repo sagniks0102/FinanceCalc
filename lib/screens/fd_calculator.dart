@@ -9,9 +9,11 @@ import '../utils/ad_helper.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class FDCalculatorScreen extends StatefulWidget {
-  const FDCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const FDCalculatorScreen({super.key, this.initialData});
 
   @override
   State<FDCalculatorScreen> createState() => _FDCalculatorScreenState();
@@ -153,6 +155,46 @@ class _FDCalculatorScreenState extends State<FDCalculatorScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['principal'] is num) _principal = (d['principal'] as num).toDouble();
+      if (d['rate'] is num) _rate = (d['rate'] as num).toDouble();
+      if (d['tenureValue'] is num) _tenureValue = (d['tenureValue'] as num).toDouble();
+      if (d['tenureUnit'] is String) {
+        _tenureUnit = _TenureUnit.values.firstWhere(
+          (e) => e.name == d['tenureUnit'],
+          orElse: () => _TenureUnit.months,
+        );
+      }
+      if (d['fdType'] is String) {
+        _fdType = _FdType.values.firstWhere(
+          (e) => e.name == d['fdType'],
+          orElse: () => _FdType.cumulative,
+        );
+      }
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'FD Calculator',
+      inputs: {
+        'principal': _principal,
+        'rate': _rate,
+        'tenureValue': _tenureValue,
+        'tenureUnit': _tenureUnit.name,
+        'fdType': _fdType.name,
+      },
+      resultSummary:
+          'Maturity: ${AppSettings.instance.formatShort(_maturity)} | Interest: ${AppSettings.instance.formatShort(_interest)}',
+      accentColor: _accent,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: AppSettings.instance.updateListener,
@@ -176,6 +218,9 @@ class _FDCalculatorScreenState extends State<FDCalculatorScreen> {
             'FD Calculator'.tr,
             style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500),
           ),
+          actions: [
+            SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation),
+          ],
         ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),

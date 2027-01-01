@@ -3,11 +3,118 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/saved_calculations_provider.dart';
 import '../utils/app_theme.dart';
-import 'sip_calculator.dart';
+import 'aps_calculator.dart';
+import 'b54ec_calculator.dart';
+import 'cgt_calculator.dart';
+import 'ci_calculator.dart';
+import 'elss_calculator.dart';
+import 'emi_calculator.dart';
+import 'epf_calculator.dart';
+import 'fd_calculator.dart';
+import 'frsb_calculator.dart';
+import 'gratuity_calculator.dart';
+import 'gst_calculator.dart';
 import 'income_tax_calculator.dart';
+import 'inflation_calculator.dart';
+import 'jjb_calculator.dart';
+import 'kvp_calculator.dart';
+import 'lumpsum_calculator.dart';
+import 'mis_calculator.dart';
+import 'nps_calculator.dart';
+import 'nsc_calculator.dart';
+import 'pli_calculator.dart';
+import 'ppf_calculator.dart';
+import 'rd_calculator.dart';
+import 'rpli_calculator.dart';
+import 'sb_calculator.dart';
+import 'scss_calculator.dart';
+import 'sgb_calculator.dart';
+import 'si_calculator.dart';
+import 'sip_calculator.dart';
+import 'ssa_calculator.dart';
+import 'swp_calculator.dart';
+import 'sym_calculator.dart';
+import 'td_calculator.dart';
+import 'ups_calculator.dart';
+import 'weight_price_calculator.dart';
 
 class SavedCalculationsScreen extends StatelessWidget {
   const SavedCalculationsScreen({super.key});
+
+  Widget? _buildScreenFor(String type, Map<String, dynamic> inputs) {
+    switch (type) {
+      case 'SIP Calculator':
+        return SIPCalculatorScreen(initialData: inputs);
+      case 'Income Tax Calculator':
+        return IncomeTaxCalculatorScreen(initialData: inputs);
+      case 'APS Calculator':
+        return APSCalculatorScreen(initialData: inputs);
+      case '54EC Bonds Calculator':
+        return B54ECCalculatorScreen(initialData: inputs);
+      case 'Capital Gains Tax Calculator':
+        return CGTCalculatorScreen(initialData: inputs);
+      case 'Compound Interest Calculator':
+        return CompoundInterestScreen(initialData: inputs);
+      case 'ELSS Calculator':
+        return ELSSCalculatorScreen(initialData: inputs);
+      case 'EMI Calculator':
+        return EMICalculatorScreen(initialData: inputs);
+      case 'EPF Calculator':
+        return EPFCalculatorScreen(initialData: inputs);
+      case 'FD Calculator':
+        return FDCalculatorScreen(initialData: inputs);
+      case 'FRSB Bonds Calculator':
+        return FRSBCalculatorScreen(initialData: inputs);
+      case 'Gratuity Calculator':
+        return GratuityCalculatorScreen(initialData: inputs);
+      case 'GST Calculator':
+        return GSTCalculatorScreen(initialData: inputs);
+      case 'Inflation Calculator':
+        return InflationCalculatorScreen(initialData: inputs);
+      case 'PMJJBY Calculator':
+        return JJBCalculatorScreen(initialData: inputs);
+      case 'KVP Calculator':
+        return KVPCalculatorScreen(initialData: inputs);
+      case 'Lumpsum Calculator':
+        return LumpsumCalculatorScreen(initialData: inputs);
+      case 'MIS Calculator':
+        return MISCalculatorScreen(initialData: inputs);
+      case 'NPS Calculator':
+        return NPSCalculatorScreen(initialData: inputs);
+      case 'NSC Calculator':
+        return NSCCalculatorScreen(initialData: inputs);
+      case 'PLI Calculator':
+        return PLICalculatorScreen(initialData: inputs);
+      case 'PPF Calculator':
+        return PPFCalculatorScreen(initialData: inputs);
+      case 'RD Calculator':
+        return RDCalculatorScreen(initialData: inputs);
+      case 'RPLI Calculator':
+        return RPLICalculatorScreen(initialData: inputs);
+      case 'PMSBY Calculator':
+        return SBCalculatorScreen(initialData: inputs);
+      case 'SCSS Calculator':
+        return SCSSCalculatorScreen(initialData: inputs);
+      case 'SGB Calculator':
+        return SGBCalculatorScreen(initialData: inputs);
+      case 'Simple Interest Calculator':
+        return SimpleInterestScreen(initialData: inputs);
+      case 'SSA Calculator':
+        return SSACalculatorScreen(initialData: inputs);
+      case 'SWP Calculator':
+        return SWPCalculatorScreen(initialData: inputs);
+      case 'PM-SYM Calculator':
+        return SYMCalculatorScreen(initialData: inputs);
+      case 'TD Calculator':
+        return TDCalculatorScreen(initialData: inputs);
+      case 'UPS Calculator':
+        return UPSCalculatorScreen(initialData: inputs);
+      case 'Weight & Price Calculator':
+        return WeightPriceCalculatorScreen(initialData: inputs);
+      default:
+        return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,21 +173,13 @@ class SavedCalculationsScreen extends StatelessWidget {
               final calc = provider.calculations[index];
               return GestureDetector(
                 onTap: () {
-                  if (calc.type == 'SIP Calculator') {
-                    final inputs = jsonDecode(calc.inputsJson) as Map<String, dynamic>;
+                  final inputs =
+                      jsonDecode(calc.inputsJson) as Map<String, dynamic>;
+                  final screen = _buildScreenFor(calc.type, inputs);
+                  if (screen != null) {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (_) => SIPCalculatorScreen(initialData: inputs),
-                      ),
-                    );
-                  } else if (calc.type == 'Income Tax Calculator') {
-                    final inputs = jsonDecode(calc.inputsJson) as Map<String, dynamic>;
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => IncomeTaxCalculatorScreen(initialData: inputs),
-                      ),
+                      MaterialPageRoute(builder: (_) => screen),
                     );
                   }
                 },

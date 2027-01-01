@@ -4,9 +4,11 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class MISCalculatorScreen extends StatefulWidget {
-  const MISCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const MISCalculatorScreen({super.key, this.initialData});
   @override
   State<MISCalculatorScreen> createState() => _MISCalculatorScreenState();
 }
@@ -23,6 +25,27 @@ class _MISCalculatorScreenState extends State<MISCalculatorScreen> {
   double get _totalInterest => _yearlyIncome * _tenureYears;
   double get _maturity => _deposit; // MIS returns principal at maturity
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['deposit'] is num) _deposit = (d['deposit'] as num).toDouble();
+      if (d['rate'] is num) _rate = (d['rate'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'MIS Calculator',
+      inputs: {'deposit': _deposit, 'rate': _rate},
+      resultSummary: 'Monthly: ${AppSettings.instance.formatShort(_monthlyIncome)} | Total Int: ${AppSettings.instance.formatShort(_totalInterest)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -34,7 +57,7 @@ class _MISCalculatorScreenState extends State<MISCalculatorScreen> {
             child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: context.text.withValues(alpha: 0.1), shape: BoxShape.circle),
               child: Icon(Icons.arrow_back, color: context.text, size: 20))),
           title: Text('MIS Calculator', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(child: Column(children: [
             _resultCard(), _sliders(), _breakdown(),

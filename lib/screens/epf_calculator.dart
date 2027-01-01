@@ -8,9 +8,11 @@ import '../utils/ad_helper.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class EPFCalculatorScreen extends StatefulWidget {
-  const EPFCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const EPFCalculatorScreen({super.key, this.initialData});
 
   @override
   State<EPFCalculatorScreen> createState() => _EPFCalculatorScreenState();
@@ -70,6 +72,30 @@ class _EPFCalculatorScreenState extends State<EPFCalculatorScreen> {
   double get _finalSalary =>
       _basicSalary * pow(1 + _salaryGrowth / 100, _years.toInt());
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['basicSalary'] is num) _basicSalary = (d['basicSalary'] as num).toDouble();
+      if (d['currentAge'] is num) _currentAge = (d['currentAge'] as num).toDouble();
+      if (d['retirementAge'] is num) _retirementAge = (d['retirementAge'] as num).toDouble();
+      if (d['employeeContrib'] is num) _employeeContrib = (d['employeeContrib'] as num).toDouble();
+      if (d['salaryGrowth'] is num) _salaryGrowth = (d['salaryGrowth'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'EPF Calculator',
+      inputs: {'basicSalary': _basicSalary, 'currentAge': _currentAge, 'retirementAge': _retirementAge, 'employeeContrib': _employeeContrib, 'salaryGrowth': _salaryGrowth},
+      resultSummary: 'Corpus: ${AppSettings.instance.formatShort(_totalCorpus)} | Interest: ${AppSettings.instance.formatShort(_totalInterest)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -94,7 +120,7 @@ class _EPFCalculatorScreenState extends State<EPFCalculatorScreen> {
             'EPF Calculator'.tr,
             style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500),
           ),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

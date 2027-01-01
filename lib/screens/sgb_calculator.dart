@@ -5,9 +5,11 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class SGBCalculatorScreen extends StatefulWidget {
-  const SGBCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const SGBCalculatorScreen({super.key, this.initialData});
   @override
   State<SGBCalculatorScreen> createState() => _SGBCalculatorScreenState();
 }
@@ -31,6 +33,28 @@ class _SGBCalculatorScreenState extends State<SGBCalculatorScreen> {
   double get _totalReturns => _maturityValue + _totalInterest;
   double get _netProfit => _totalReturns - _initialInvestment;
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['goldPricePerGram'] is num) _goldPricePerGram = (d['goldPricePerGram'] as num).toDouble();
+      if (d['grams'] is num) _grams = (d['grams'] as num).toDouble();
+      if (d['expectedGrowth'] is num) _expectedGrowth = (d['expectedGrowth'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'SGB Calculator',
+      inputs: {'goldPricePerGram': _goldPricePerGram, 'grams': _grams, 'expectedGrowth': _expectedGrowth},
+      resultSummary: 'Total Returns: ${AppSettings.instance.formatShort(_totalReturns)} | Net Profit: ${AppSettings.instance.formatShort(_netProfit)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -49,7 +73,7 @@ class _SGBCalculatorScreenState extends State<SGBCalculatorScreen> {
             ),
           ),
           title: Text('Sovereign Gold Bonds', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

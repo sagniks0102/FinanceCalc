@@ -4,9 +4,11 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class B54ECCalculatorScreen extends StatefulWidget {
-  const B54ECCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const B54ECCalculatorScreen({super.key, this.initialData});
   @override
   State<B54ECCalculatorScreen> createState() => _B54ECCalculatorScreenState();
 }
@@ -26,6 +28,27 @@ class _B54ECCalculatorScreenState extends State<B54ECCalculatorScreen> {
   double get _totalBenefit => _taxSaved + _totalInterest;
   double get _effectiveReturnsPct => (_totalBenefit / _bondInvestment) * 100 / _tenureYears;
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['bondInvestment'] is num) _bondInvestment = (d['bondInvestment'] as num).toDouble();
+      if (d['taxRate'] is num) _taxRate = (d['taxRate'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: '54EC Bonds Calculator',
+      inputs: {'bondInvestment': _bondInvestment, 'taxRate': _taxRate},
+      resultSummary: 'Tax Saved: ${AppSettings.instance.formatShort(_taxSaved)} | Interest: ${AppSettings.instance.formatShort(_totalInterest)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -44,7 +67,7 @@ class _B54ECCalculatorScreenState extends State<B54ECCalculatorScreen> {
             ),
           ),
           title: Text('54EC Capital Gains Bonds', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

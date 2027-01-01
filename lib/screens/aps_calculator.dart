@@ -4,10 +4,12 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 import '../utils/financial_math.dart';
 
 class APSCalculatorScreen extends StatefulWidget {
-  const APSCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const APSCalculatorScreen({super.key, this.initialData});
   @override
   State<APSCalculatorScreen> createState() => _APSCalculatorScreenState();
 }
@@ -36,6 +38,27 @@ class _APSCalculatorScreenState extends State<APSCalculatorScreen> {
   double get _spousePension => _pensionAmount;
   double get _nomineeLumpsum => _pensionAmount == 1000 ? 170000 : _pensionAmount == 2000 ? 340000 : _pensionAmount == 3000 ? 510000 : _pensionAmount == 4000 ? 680000 : 850000;
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['age'] is num) _age = (d['age'] as num).toDouble();
+      if (d['pensionAmount'] is num) _pensionAmount = (d['pensionAmount'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'APS Calculator',
+      inputs: {'age': _age, 'pensionAmount': _pensionAmount},
+      resultSummary: 'Monthly: ₹${_monthlyContribution.toInt()} | Pension: ₹${_pensionAmount.toInt()}/mo',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -47,7 +70,7 @@ class _APSCalculatorScreenState extends State<APSCalculatorScreen> {
             child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: context.text.withValues(alpha: 0.1), shape: BoxShape.circle),
               child: Icon(Icons.arrow_back, color: context.text, size: 20))),
           title: Text('APS Calculator', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(child: Column(children: [
             _resultCard(), _sliders(), _breakdown(),

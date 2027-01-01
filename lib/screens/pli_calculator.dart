@@ -4,9 +4,11 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class PLICalculatorScreen extends StatefulWidget {
-  const PLICalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const PLICalculatorScreen({super.key, this.initialData});
   @override
   State<PLICalculatorScreen> createState() => _PLICalculatorScreenState();
 }
@@ -52,6 +54,29 @@ class _PLICalculatorScreenState extends State<PLICalculatorScreen> {
         (_monthlyPremium + _renewalGst) * renewalYears * 12;
   }
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['sumAssured'] is num) _sumAssured = (d['sumAssured'] as num).toDouble();
+      if (d['entryAge'] is num) _entryAge = (d['entryAge'] as num).toDouble();
+      if (d['maturityAge'] is num) _maturityAge = (d['maturityAge'] as num).toDouble();
+      if (d['policyType'] is String) _policyType = d['policyType'] as String;
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'PLI Calculator',
+      inputs: {'sumAssured': _sumAssured, 'entryAge': _entryAge, 'maturityAge': _maturityAge, 'policyType': _policyType},
+      resultSummary: 'Monthly: ${AppSettings.instance.formatShort(_totalMonthly)} | Maturity: ${AppSettings.instance.formatShort(_maturityAmount)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -70,7 +95,7 @@ class _PLICalculatorScreenState extends State<PLICalculatorScreen> {
             ),
           ),
           title: Text('Postal Life Insurance', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

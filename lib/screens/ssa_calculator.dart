@@ -6,9 +6,11 @@ import '../widgets/breakdown_table.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class SSACalculatorScreen extends StatefulWidget {
-  const SSACalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const SSACalculatorScreen({super.key, this.initialData});
   @override
   State<SSACalculatorScreen> createState() => _SSACalculatorScreenState();
 }
@@ -38,6 +40,27 @@ class _SSACalculatorScreenState extends State<SSACalculatorScreen> {
 
   double get _interest => _maturity - _totalDeposited;
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['yearlyDeposit'] is num) _yearlyDeposit = (d['yearlyDeposit'] as num).toDouble();
+      if (d['girlAge'] is num) _girlAge = (d['girlAge'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'SSA Calculator',
+      inputs: {'yearlyDeposit': _yearlyDeposit, 'girlAge': _girlAge},
+      resultSummary: 'Maturity: ${AppSettings.instance.formatShort(_maturity)} | Interest: ${AppSettings.instance.formatShort(_interest)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -49,7 +72,7 @@ class _SSACalculatorScreenState extends State<SSACalculatorScreen> {
             child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: context.text.withValues(alpha: 0.1), shape: BoxShape.circle),
               child: Icon(Icons.arrow_back, color: context.text, size: 20))),
           title: Text('SSA Calculator', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(child: Column(children: [
             _resultCard(), _sliders(), _breakdown(),

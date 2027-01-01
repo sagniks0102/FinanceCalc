@@ -4,10 +4,12 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 import '../utils/financial_math.dart';
 
 class SYMCalculatorScreen extends StatefulWidget {
-  const SYMCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const SYMCalculatorScreen({super.key, this.initialData});
   @override
   State<SYMCalculatorScreen> createState() => _SYMCalculatorScreenState();
 }
@@ -31,6 +33,26 @@ class _SYMCalculatorScreenState extends State<SYMCalculatorScreen> {
   double get _govtContribution => _monthlyContribution;
   double get _totalContribution => _monthlyContribution * 12 * (60 - _age);
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['age'] is num) _age = (d['age'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'PM-SYM Calculator',
+      inputs: {'age': _age},
+      resultSummary: 'Monthly: ₹${_monthlyContribution.toInt()} | Pension: ₹3,000/mo',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -42,7 +64,7 @@ class _SYMCalculatorScreenState extends State<SYMCalculatorScreen> {
             child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: context.text.withValues(alpha: 0.1), shape: BoxShape.circle),
               child: Icon(Icons.arrow_back, color: context.text, size: 20))),
           title: Text('PM-SYM Calculator', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(child: Column(children: [
             _resultCard(), _sliders(), _breakdown(),

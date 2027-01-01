@@ -9,9 +9,11 @@ import '../utils/ad_helper.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class LumpsumCalculatorScreen extends StatefulWidget {
-  const LumpsumCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const LumpsumCalculatorScreen({super.key, this.initialData});
 
   @override
   State<LumpsumCalculatorScreen> createState() => _LumpsumCalculatorScreenState();
@@ -30,6 +32,28 @@ class _LumpsumCalculatorScreenState extends State<LumpsumCalculatorScreen> {
   double get _totalGains    => _maturityValue - _investment;
   double get _gainsFraction => _maturityValue > 0 ? _totalGains / _maturityValue : 0;
   double get _cagr          => _rate; // simple: user sets expected rate
+
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['investment'] is num) _investment = (d['investment'] as num).toDouble();
+      if (d['rate'] is num) _rate = (d['rate'] as num).toDouble();
+      if (d['years'] is num) _years = (d['years'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'Lumpsum Calculator',
+      inputs: {'investment': _investment, 'rate': _rate, 'years': _years},
+      resultSummary: 'Maturity: ${AppSettings.instance.formatShort(_maturityValue)} | Gains: ${AppSettings.instance.formatShort(_totalGains)}',
+      accentColor: _accent,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +79,7 @@ class _LumpsumCalculatorScreenState extends State<LumpsumCalculatorScreen> {
             'Lumpsum Calculator'.tr,
             style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500),
           ),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

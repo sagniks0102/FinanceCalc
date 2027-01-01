@@ -4,10 +4,12 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 import '../utils/financial_math.dart';
 
 class CGTCalculatorScreen extends StatefulWidget {
-  const CGTCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const CGTCalculatorScreen({super.key, this.initialData});
   @override
   State<CGTCalculatorScreen> createState() => _CGTCalculatorScreenState();
 }
@@ -63,6 +65,29 @@ class _CGTCalculatorScreenState extends State<CGTCalculatorScreen> {
   double get _taxPayable => _cgt.taxPayable;
   double get _netProfit => _cgt.netProfit;
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['purchasePrice'] is num) _purchasePrice = (d['purchasePrice'] as num).toDouble();
+      if (d['salePrice'] is num) _salePrice = (d['salePrice'] as num).toDouble();
+      if (d['holdingMonths'] is num) _holdingMonths = (d['holdingMonths'] as num).toDouble();
+      if (d['assetType'] is String) _assetType = d['assetType'] as String;
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'Capital Gains Tax Calculator',
+      inputs: {'purchasePrice': _purchasePrice, 'salePrice': _salePrice, 'holdingMonths': _holdingMonths, 'assetType': _assetType},
+      resultSummary: 'Gains: ${AppSettings.instance.formatShort(_gains)} | Tax: ${AppSettings.instance.formatShort(_taxPayable)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -81,7 +106,7 @@ class _CGTCalculatorScreenState extends State<CGTCalculatorScreen> {
             ),
           ),
           title: Text('Capital Gains Tax', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

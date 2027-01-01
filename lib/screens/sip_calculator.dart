@@ -126,6 +126,18 @@ class _SIPCalculatorScreenState extends State<SIPCalculatorScreen> {
               fontWeight: FontWeight.w500,
             ),
           ),
+          actions: [
+            IconButton(
+              tooltip: 'Save Calculation'.tr,
+              icon: Icon(
+                _showSaveButton
+                    ? Icons.bookmark_add_outlined
+                    : Icons.bookmark_rounded,
+                color: context.text,
+              ),
+              onPressed: _showSaveDialog,
+            ),
+          ],
         ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
@@ -144,21 +156,6 @@ class _SIPCalculatorScreenState extends State<SIPCalculatorScreen> {
             ),
           ),
         ),
-        floatingActionButton: _showSaveButton ? Padding(
-          padding: const EdgeInsets.only(bottom: 60), // padding above banner ad
-          child: FloatingActionButton.extended(
-            onPressed: _showSaveDialog,
-            backgroundColor: _accent,
-            icon: const Icon(Icons.save_outlined, color: Colors.white),
-            label: Text(
-              'Save'.tr,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ) : null,
         bottomNavigationBar: const BannerAdWidget(),
       ),
     );

@@ -4,9 +4,11 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class GratuityCalculatorScreen extends StatefulWidget {
-  const GratuityCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const GratuityCalculatorScreen({super.key, this.initialData});
   @override
   State<GratuityCalculatorScreen> createState() => _GratuityCalculatorScreenState();
 }
@@ -29,6 +31,28 @@ class _GratuityCalculatorScreenState extends State<GratuityCalculatorScreen> {
   double get _taxFree => _gratuity.clamp(0, 2000000);
   double get _taxable => (_gratuity - 2000000).clamp(0, double.infinity);
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['salary'] is num) _salary = (d['salary'] as num).toDouble();
+      if (d['years'] is num) _years = (d['years'] as num).toDouble();
+      if (d['isCovered'] is bool) _isCovered = d['isCovered'] as bool;
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'Gratuity Calculator',
+      inputs: {'salary': _salary, 'years': _years, 'isCovered': _isCovered},
+      resultSummary: 'Gratuity: ${AppSettings.instance.formatShort(_gratuity)} | Tax-Free: ${AppSettings.instance.formatShort(_taxFree)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -40,7 +64,7 @@ class _GratuityCalculatorScreenState extends State<GratuityCalculatorScreen> {
             child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: context.text.withValues(alpha: 0.1), shape: BoxShape.circle),
               child: Icon(Icons.arrow_back, color: context.text, size: 20))),
           title: Text('Gratuity Calculator', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(child: Column(children: [
             _resultCard(), _sliders(), _coveredToggle(), _breakdown(),

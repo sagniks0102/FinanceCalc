@@ -8,9 +8,11 @@ import '../utils/ad_helper.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class PPFCalculatorScreen extends StatefulWidget {
-  const PPFCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const PPFCalculatorScreen({super.key, this.initialData});
 
   @override
   State<PPFCalculatorScreen> createState() => _PPFCalculatorScreenState();
@@ -44,6 +46,28 @@ class _PPFCalculatorScreenState extends State<PPFCalculatorScreen> {
   double get _interest => _maturity - _invested;
   double get _interestFraction => _interest / _maturity;
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['annual'] is num) _annual = (d['annual'] as num).toDouble();
+      if (d['rate'] is num) _rate = (d['rate'] as num).toDouble();
+      if (d['years'] is num) _years = (d['years'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'PPF Calculator',
+      inputs: {'annual': _annual, 'rate': _rate, 'years': _years},
+      resultSummary: 'Maturity: ${AppSettings.instance.formatShort(_maturity)} | Interest: ${AppSettings.instance.formatShort(_interest)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -68,7 +92,7 @@ class _PPFCalculatorScreenState extends State<PPFCalculatorScreen> {
             'PPF Calculator'.tr,
             style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500),
           ),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

@@ -4,9 +4,11 @@ import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class WeightPriceCalculatorScreen extends StatefulWidget {
-  const WeightPriceCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const WeightPriceCalculatorScreen({super.key, this.initialData});
 
   @override
   State<WeightPriceCalculatorScreen> createState() =>
@@ -49,11 +51,36 @@ class _WeightPriceCalculatorScreenState
   @override
   void initState() {
     super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['givenWeight'] is String) _givenWeightCtrl.text = d['givenWeight'] as String;
+      if (d['givenPrice'] is String) _givenPriceCtrl.text = d['givenPrice'] as String;
+      if (d['givenUnit'] is String) _givenUnit = d['givenUnit'] as String;
+      if (d['calcWeight'] is String) _calcWeightCtrl.text = d['calcWeight'] as String;
+      if (d['calcUnit'] is String) _calcUnit = d['calcUnit'] as String;
+    }
     _givenWeightFocus = _selectAllFocus(_givenWeightCtrl);
     _givenPriceFocus  = _selectAllFocus(_givenPriceCtrl);
     _calcWeightFocus  = _selectAllFocus(_calcWeightCtrl);
     _calcPriceFocus   = _selectAllFocus(_calcPriceCtrl);
     _calcPrice();
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'Weight & Price Calculator',
+      inputs: {
+        'givenWeight': _givenWeightCtrl.text,
+        'givenPrice': _givenPriceCtrl.text,
+        'givenUnit': _givenUnit,
+        'calcWeight': _calcWeightCtrl.text,
+        'calcUnit': _calcUnit,
+      },
+      resultSummary:
+          '${_calcWeightCtrl.text} $_calcUnit = ₹${_calcPriceCtrl.text}',
+      accentColor: _accent,
+    );
   }
 
   @override
@@ -142,6 +169,9 @@ class _WeightPriceCalculatorScreenState
                 fontSize: 18,
                 fontWeight: FontWeight.w500),
           ),
+          actions: [
+            SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation),
+          ],
         ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),

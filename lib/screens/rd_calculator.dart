@@ -9,9 +9,11 @@ import '../utils/ad_helper.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class RDCalculatorScreen extends StatefulWidget {
-  const RDCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const RDCalculatorScreen({super.key, this.initialData});
 
   @override
   State<RDCalculatorScreen> createState() => _RDCalculatorScreenState();
@@ -43,6 +45,28 @@ class _RDCalculatorScreenState extends State<RDCalculatorScreen> {
   double get _interestFraction =>
       _maturity > 0 ? (_interest / _maturity).clamp(0.0, 1.0) : 0.0;
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['monthly'] is num) _monthly = (d['monthly'] as num).toDouble();
+      if (d['rate'] is num) _rate = (d['rate'] as num).toDouble();
+      if (d['months'] is num) _months = (d['months'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'RD Calculator',
+      inputs: {'monthly': _monthly, 'rate': _rate, 'months': _months},
+      resultSummary: 'Maturity: ${AppSettings.instance.formatShort(_maturity)} | Interest: ${AppSettings.instance.formatShort(_interest)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -67,7 +91,7 @@ class _RDCalculatorScreenState extends State<RDCalculatorScreen> {
             'RD Calculator'.tr,
             style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500),
           ),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

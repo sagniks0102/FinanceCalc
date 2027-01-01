@@ -7,9 +7,11 @@ import '../utils/ad_helper.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class GSTCalculatorScreen extends StatefulWidget {
-  const GSTCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const GSTCalculatorScreen({super.key, this.initialData});
 
   @override
   State<GSTCalculatorScreen> createState() => _GSTCalculatorScreenState();
@@ -45,10 +47,36 @@ class _GSTCalculatorScreenState extends State<GSTCalculatorScreen>
   @override
   void initState() {
     super.initState();
-    _tabCtrl = TabController(length: 2, vsync: this);
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['amount'] is num) {
+        _amount = (d['amount'] as num).toDouble();
+        _amountCtrl.text = _amount.toStringAsFixed(
+          _amount == _amount.roundToDouble() ? 0 : 2,
+        );
+      }
+      if (d['gstRate'] is num) _gstRate = (d['gstRate'] as num).toDouble();
+      if (d['addMode'] is bool) _addMode = d['addMode'] as bool;
+    }
+    _tabCtrl = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: _addMode ? 0 : 1,
+    );
     _tabCtrl.addListener(() {
       setState(() => _addMode = _tabCtrl.index == 0);
     });
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'GST Calculator',
+      inputs: {'amount': _amount, 'gstRate': _gstRate, 'addMode': _addMode},
+      resultSummary:
+          'GST: ${AppSettings.instance.formatShort(_gstAmount)} | Total: ${AppSettings.instance.formatShort(_totalAmount)}',
+      accentColor: _accent,
+    );
   }
 
   @override
@@ -82,6 +110,9 @@ class _GSTCalculatorScreenState extends State<GSTCalculatorScreen>
             'GST Calculator'.tr,
             style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500),
           ),
+          actions: [
+            SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation),
+          ],
         ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),

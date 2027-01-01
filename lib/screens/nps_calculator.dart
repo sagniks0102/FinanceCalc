@@ -5,9 +5,11 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class NPSCalculatorScreen extends StatefulWidget {
-  const NPSCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const NPSCalculatorScreen({super.key, this.initialData});
   @override
   State<NPSCalculatorScreen> createState() => _NPSCalculatorScreenState();
 }
@@ -33,6 +35,30 @@ class _NPSCalculatorScreenState extends State<NPSCalculatorScreen> {
   double get _lumpsum => _corpus - _annuityCorpus;
   double get _estimatedPension => _annuityCorpus * 0.06 / 12; // ~6% annuity rate
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['monthly'] is num) _monthly = (d['monthly'] as num).toDouble();
+      if (d['rate'] is num) _rate = (d['rate'] as num).toDouble();
+      if (d['currentAge'] is num) _currentAge = (d['currentAge'] as num).toDouble();
+      if (d['retirementAge'] is num) _retirementAge = (d['retirementAge'] as num).toDouble();
+      if (d['annuityPercent'] is num) _annuityPercent = (d['annuityPercent'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'NPS Calculator',
+      inputs: {'monthly': _monthly, 'rate': _rate, 'currentAge': _currentAge, 'retirementAge': _retirementAge, 'annuityPercent': _annuityPercent},
+      resultSummary: 'Corpus: ${AppSettings.instance.formatShort(_corpus)} | Pension: ${AppSettings.instance.formatShort(_estimatedPension)}/mo',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -44,7 +70,7 @@ class _NPSCalculatorScreenState extends State<NPSCalculatorScreen> {
             child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: context.text.withValues(alpha: 0.1), shape: BoxShape.circle),
               child: Icon(Icons.arrow_back, color: context.text, size: 20))),
           title: Text('NPS Calculator', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(child: Column(children: [
             _resultCard(), _sliders(), _breakdown(),

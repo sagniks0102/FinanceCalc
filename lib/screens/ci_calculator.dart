@@ -5,9 +5,11 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class CompoundInterestScreen extends StatefulWidget {
-  const CompoundInterestScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const CompoundInterestScreen({super.key, this.initialData});
   @override
   State<CompoundInterestScreen> createState() => _CompoundInterestScreenState();
 }
@@ -31,6 +33,29 @@ class _CompoundInterestScreenState extends State<CompoundInterestScreen> {
   double get _interest => _maturity - _principal;
   double get _interestFraction => _maturity > 0 ? _interest / _maturity : 0;
 
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['principal'] is num) _principal = (d['principal'] as num).toDouble();
+      if (d['rate'] is num) _rate = (d['rate'] as num).toDouble();
+      if (d['years'] is num) _years = (d['years'] as num).toDouble();
+      if (d['compFreq'] is num) _compFreq = (d['compFreq'] as num).toInt();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'Compound Interest Calculator',
+      inputs: {'principal': _principal, 'rate': _rate, 'years': _years, 'compFreq': _compFreq},
+      resultSummary: 'Maturity: ${AppSettings.instance.formatShort(_maturity)} | Interest: ${AppSettings.instance.formatShort(_interest)}',
+      accentColor: _accent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -42,7 +67,7 @@ class _CompoundInterestScreenState extends State<CompoundInterestScreen> {
             child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: context.text.withValues(alpha: 0.1), shape: BoxShape.circle),
               child: Icon(Icons.arrow_back, color: context.text, size: 20))),
           title: Text('Compound Interest', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(child: Column(children: [
             _resultCard(), _sliders(), _freqSelector(), _breakdown(),

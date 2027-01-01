@@ -4,9 +4,11 @@ import '../widgets/calculator_info_section.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
+import '../utils/save_calculation_helper.dart';
 
 class SBCalculatorScreen extends StatefulWidget {
-  const SBCalculatorScreen({super.key});
+  final Map<String, dynamic>? initialData;
+  const SBCalculatorScreen({super.key, this.initialData});
   @override
   State<SBCalculatorScreen> createState() => _SBCalculatorScreenState();
 }
@@ -24,6 +26,27 @@ class _SBCalculatorScreenState extends State<SBCalculatorScreen> {
   double get _totalCover => _memberCount * _maxCoverPerPerson;
 
   bool get _isEligible => _age >= 18 && _age <= 70;
+
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.initialData;
+    if (d != null) {
+      if (d['memberCount'] is num) _memberCount = (d['memberCount'] as num).toDouble();
+      if (d['age'] is num) _age = (d['age'] as num).toDouble();
+    }
+  }
+
+  void _saveCalculation() {
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'PMSBY Calculator',
+      inputs: {'memberCount': _memberCount, 'age': _age},
+      resultSummary: 'Premium: ₹${_totalPremium.toInt()}/yr | Cover: ${AppSettings.instance.formatShort(_totalCover)}',
+      accentColor: _accent,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +66,7 @@ class _SBCalculatorScreenState extends State<SBCalculatorScreen> {
             ),
           ),
           title: Text('PM Suraksha Bima', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(
