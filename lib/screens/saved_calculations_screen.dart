@@ -192,47 +192,121 @@ class _SavedCalculationsScreenState extends State<SavedCalculationsScreen> {
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: context.card,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: context.border),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: activeFilter,
-                      isExpanded: true,
-                      dropdownColor: context.card,
-                      icon: Icon(
-                        Icons.keyboard_arrow_down_rounded,
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.filter_list_rounded,
+                      size: 18,
+                      color: context.textSub,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Filter',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
                         color: context.textSub,
                       ),
-                      style: TextStyle(
-                        color: context.text,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      items: availableTypes.map((type) {
-                        final count = type == 'All'
-                            ? provider.calculations.length
-                            : (counts[type] ?? 0);
-                        return DropdownMenuItem<String>(
-                          value: type,
-                          child: Text(
-                            '$type ($count)',
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() => _selectedType = value);
-                        }
-                      },
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Container(
+                          constraints: const BoxConstraints(maxWidth: 230),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF6366F1)
+                                .withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: const Color(0xFF6366F1)
+                                  .withValues(alpha: 0.40),
+                            ),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              value: activeFilter,
+                              isDense: true,
+                              isExpanded: true,
+                              borderRadius: BorderRadius.circular(14),
+                              dropdownColor: context.isDark
+                                  ? const Color(0xFF1E293B)
+                                  : Colors.white,
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 20,
+                                color: Color(0xFF6366F1),
+                              ),
+                              style: TextStyle(
+                                color: context.text,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              items: availableTypes.map((type) {
+                                final count = type == 'All'
+                                    ? provider.calculations.length
+                                    : (counts[type] ?? 0);
+                                final isSelected = type == activeFilter;
+                                return DropdownMenuItem<String>(
+                                  value: type,
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          type,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: isSelected
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
+                                            color: isSelected
+                                                ? const Color(0xFF6366F1)
+                                                : context.text,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF6366F1)
+                                              .withValues(alpha: 0.14),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
+                                        child: Text(
+                                          '$count',
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: Color(0xFF6366F1),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (value) {
+                                if (value != null) {
+                                  setState(() => _selectedType = value);
+                                }
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Expanded(
