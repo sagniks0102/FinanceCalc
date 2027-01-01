@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
+import '../utils/responsive.dart';
 import '../widgets/calculator_card.dart';
 
 import '../screens/emi_calculator.dart';
