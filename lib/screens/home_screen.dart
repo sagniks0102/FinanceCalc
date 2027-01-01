@@ -240,18 +240,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               actions: [
+                // Grid/list view toggle (kept commented out for future use)
+                // IconButton(
+                //   icon: Icon(
+                //     _isGridView
+                //         ? Icons.view_list_rounded
+                //         : Icons.grid_view_rounded,
+                //     color: context.text,
+                //   ),
+                //   onPressed: () {
+                //     setState(() {
+                //       _isGridView = !_isGridView;
+                //     });
+                //   },
+                // ),
                 IconButton(
-                  icon: Icon(
-                    _isGridView
-                        ? Icons.view_list_rounded
-                        : Icons.grid_view_rounded,
-                    color: context.text,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      _isGridView = !_isGridView;
-                    });
-                  },
+                  tooltip: 'Saved Calculations'.tr,
+                  icon: Icon(Icons.save_outlined, color: context.text),
+                  onPressed: () => _navigate(const SavedCalculationsScreen()),
                 ),
                 IconButton(
                   icon: Icon(Icons.search_rounded, color: context.text),

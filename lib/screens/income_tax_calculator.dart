@@ -243,7 +243,7 @@ class _IncomeTaxCalculatorScreenState extends State<IncomeTaxCalculatorScreen> {
             actions: [
               IconButton(
                 tooltip: 'Save profile',
-                icon: Icon(Icons.bookmark_add_outlined, color: context.text),
+                icon: Icon(Icons.save_outlined, color: context.text),
                 onPressed: _saveCalculation,
               ),
               IconButton(

@@ -131,8 +131,8 @@ class _SIPCalculatorScreenState extends State<SIPCalculatorScreen> {
               tooltip: 'Save Calculation'.tr,
               icon: Icon(
                 _showSaveButton
-                    ? Icons.bookmark_add_outlined
-                    : Icons.bookmark_rounded,
+                    ? Icons.save_outlined
+                    : Icons.save_rounded,
                 color: context.text,
               ),
               onPressed: _showSaveDialog,

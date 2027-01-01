@@ -20,7 +20,7 @@ class SaveCalculationHelper {
     return IconButton(
       tooltip: 'Save Calculation'.tr,
       icon: Icon(
-        isSaved ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
+        isSaved ? Icons.save_rounded : Icons.save_outlined,
         color: context.text,
       ),
       onPressed: onPressed,
