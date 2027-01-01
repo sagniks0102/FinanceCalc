@@ -17,13 +17,16 @@ class SaveCalculationHelper {
     required VoidCallback onPressed,
     bool isSaved = false,
   }) {
-    return IconButton(
-      tooltip: 'Save Calculation'.tr,
-      icon: Icon(
-        isSaved ? Icons.save_rounded : Icons.save_outlined,
-        color: context.text,
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: IconButton(
+        tooltip: 'Save Calculation'.tr,
+        icon: Icon(
+          isSaved ? Icons.save_rounded : Icons.save_outlined,
+          color: context.text,
+        ),
+        onPressed: onPressed,
       ),
-      onPressed: onPressed,
     );
   }
 

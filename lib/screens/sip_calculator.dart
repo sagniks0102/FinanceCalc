@@ -124,15 +124,10 @@ class _SIPCalculatorScreenState extends State<SIPCalculatorScreen> {
             ),
           ),
           actions: [
-            IconButton(
-              tooltip: 'Save Calculation'.tr,
-              icon: Icon(
-                _showSaveButton
-                    ? Icons.save_outlined
-                    : Icons.save_rounded,
-                color: context.text,
-              ),
+            SaveCalculationHelper.appBarAction(
+              context,
               onPressed: _showSaveDialog,
+              isSaved: !_showSaveButton,
             ),
           ],
         ),
