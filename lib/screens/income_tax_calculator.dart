@@ -1,16 +1,13 @@
-import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../models/saved_calculation.dart';
-import '../providers/saved_calculations_provider.dart';
 import '../utils/app_settings.dart';
 import '../utils/app_theme.dart';
 import '../utils/responsive.dart';
 import '../utils/income_tax_2026.dart';
+import '../utils/save_calculation_helper.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../widgets/slider_input_card.dart';
 
@@ -105,54 +102,20 @@ class _IncomeTaxCalculatorScreenState extends State<IncomeTaxCalculatorScreen> {
       BetterRegime.oldRegime => 'Old Regime saves ${_fmtRs(comp.savings)}',
       BetterRegime.equal => 'Both regimes equal',
     };
-
-    final titleCtrl = TextEditingController(
-      text: 'FY 26-27 (${AppSettings.instance.formatShort(_input.grossSalary)})',
-    );
-    final savedTitle = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Save Tax Computation'),
-        content: TextField(
-          controller: titleCtrl,
-          autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Profile Name',
-            hintText: 'e.g. FY 2026-27 Salary Plan',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, titleCtrl.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-    if (savedTitle == null || savedTitle.isEmpty || !mounted) return;
-
     final summary =
         'New: ${_fmtRs(comp.newRegime.totalTax)} | Old: ${_fmtRs(comp.oldRegime.totalTax)} ($betterStr)';
-    try {
-      final provider =
-          Provider.of<SavedCalculationsProvider>(context, listen: false);
-      await provider.addCalculation(
-        SavedCalculation(
-          title: savedTitle,
-          type: 'Income Tax Calculator',
-          inputsJson: jsonEncode(_input.toJson()),
-          resultSummary: summary,
-          date: DateTime.now(),
-        ),
-      );
-      _showSnack('Saved "$savedTitle" to Saved Calculations');
-    } catch (_) {
-      _showSnack('Unable to save calculation right now');
-    }
+
+    await SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'Income Tax Calculator',
+      inputs: _input.toJson(),
+      resultSummary: summary,
+      accentColor: _accent,
+      dialogTitle: 'Save Tax Computation',
+      hintText: 'e.g. FY 2026-27 Salary Plan',
+      initialTitle:
+          'FY 26-27 (${AppSettings.instance.formatShort(_input.grossSalary)})',
+    );
   }
 
   void _shareReport() {

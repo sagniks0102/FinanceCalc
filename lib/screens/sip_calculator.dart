@@ -8,10 +8,7 @@ import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
 import '../utils/financial_math.dart';
-import 'package:provider/provider.dart';
-import '../providers/saved_calculations_provider.dart';
-import '../models/saved_calculation.dart';
-import 'dart:convert';
+import '../utils/save_calculation_helper.dart';
 
 class SIPCalculatorScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -162,87 +159,30 @@ class _SIPCalculatorScreenState extends State<SIPCalculatorScreen> {
   }
 
   void _showSaveDialog() {
-    final titleController = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: context.card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
-          'Save Calculation'.tr,
-          style: TextStyle(color: context.text, fontWeight: FontWeight.bold),
-        ),
-        content: TextField(
-          controller: titleController,
-          style: TextStyle(color: context.text),
-          decoration: InputDecoration(
-            hintText: 'Enter title (e.g., My SIP Plan)'.tr,
-            hintStyle: TextStyle(color: context.textSub),
-            enabledBorder: UnderlineInputBorder(
-              borderSide: BorderSide(color: context.border),
-            ),
-            focusedBorder: UnderlineInputBorder(
-              borderSide: BorderSide(color: _accent),
-            ),
-          ),
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel'.tr, style: TextStyle(color: context.textSub)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (titleController.text.trim().isEmpty) return;
-
-              final inputs = {
-                'monthly': _monthly,
-                'rate': _rate,
-                'years': _years,
-                'stepUp': _stepUp,
-              };
-
-              final calc = SavedCalculation(
-                title: titleController.text.trim(),
-                type: 'SIP Calculator',
-                inputsJson: jsonEncode(inputs),
-                resultSummary:
-                    'Invested: ${AppSettings.instance.formatShort(_invested)} | Returns: ${AppSettings.instance.formatShort(_totalGains)}',
-                date: DateTime.now(),
-              );
-
-              Provider.of<SavedCalculationsProvider>(
-                context,
-                listen: false,
-              ).addCalculation(calc);
-
-              Navigator.pop(ctx);
-              
-              setState(() {
-                _isSaved = true;
-                _baseMonthly = _monthly;
-                _baseRate = _rate;
-                _baseYears = _years;
-                _baseStepUp = _stepUp;
-              });
-
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Calculation saved successfully!'.tr),
-                  backgroundColor: _accent,
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _accent,
-              foregroundColor: Colors.white,
-            ),
-            child: Text('Save'.tr),
-          ),
-        ],
-      ),
+    SaveCalculationHelper.showSaveDialog(
+      context,
+      type: 'SIP Calculator',
+      inputs: {
+        'monthly': _monthly,
+        'rate': _rate,
+        'years': _years,
+        'stepUp': _stepUp,
+      },
+      resultSummary:
+          'Invested: ${AppSettings.instance.formatShort(_invested)} | Returns: ${AppSettings.instance.formatShort(_totalGains)}',
+      accentColor: _accent,
+      hintText: 'Enter title (e.g., My SIP Plan)',
+      onSaved: () {
+        if (mounted) {
+          setState(() {
+            _isSaved = true;
+            _baseMonthly = _monthly;
+            _baseRate = _rate;
+            _baseYears = _years;
+            _baseStepUp = _stepUp;
+          });
+        }
+      },
     );
   }
 
