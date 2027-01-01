@@ -45,17 +45,25 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_bannerAd == null && !_isLoading) {
-      _loadAd();
+      _isLoading = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Future.delayed(const Duration(milliseconds: 400), () {
+          if (mounted && _bannerAd == null) {
+            _loadAd();
+          } else {
+            _isLoading = false;
+          }
+        });
+      });
     }
   }
 
   Future<void> _loadAd() async {
     if (AppSettings.instance.isPremium.value ||
         !RemoteConfigService.instance.showBannerAd) {
+      _isLoading = false;
       return;
     }
-
-    _isLoading = true;
 
     try {
       // Get the screen width in logical pixels

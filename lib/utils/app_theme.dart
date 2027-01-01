@@ -11,6 +11,14 @@ extension ThemeContext on BuildContext {
 }
 
 class AppTheme {
+  static const PageTransitionsTheme _pageTransitionsTheme =
+      PageTransitionsTheme(
+    builders: {
+      TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    },
+  );
+
   static ThemeData get lightTheme {
     return ThemeData(
       brightness: Brightness.light,
@@ -24,6 +32,7 @@ class AppTheme {
       ),
       useMaterial3: true,
       fontFamily: 'Roboto',
+      pageTransitionsTheme: _pageTransitionsTheme,
       appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFFF8FAFC),
         elevation: 0,
@@ -50,6 +59,7 @@ class AppTheme {
       ),
       useMaterial3: true,
       fontFamily: 'Roboto',
+      pageTransitionsTheme: _pageTransitionsTheme,
       appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFF111827),
         elevation: 0,
