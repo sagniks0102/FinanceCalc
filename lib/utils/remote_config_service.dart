@@ -8,6 +8,8 @@ class RemoteConfigService {
 
   final FirebaseRemoteConfig _remoteConfig = FirebaseRemoteConfig.instance;
 
+  bool _defaultsApplied = false;
+
   Future<void> initialize() async {
     try {
       await _remoteConfig.setConfigSettings(RemoteConfigSettings(
@@ -19,6 +21,7 @@ class RemoteConfigService {
         'show_banner_ad': true,
         'show_interstitial_ad': true,
       });
+      _defaultsApplied = true;
 
       await _remoteConfig.fetchAndActivate();
     } catch (e) {
@@ -26,7 +29,9 @@ class RemoteConfigService {
     }
   }
 
-  bool get showBannerAd => _remoteConfig.getBool('show_banner_ad');
+  bool get showBannerAd =>
+      _defaultsApplied ? _remoteConfig.getBool('show_banner_ad') : true;
 
-  bool get showInterstitialAd => _remoteConfig.getBool('show_interstitial_ad');
+  bool get showInterstitialAd =>
+      _defaultsApplied ? _remoteConfig.getBool('show_interstitial_ad') : true;
 }

@@ -59,7 +59,9 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   }
 
   Future<void> _loadAd() async {
-    if (AppSettings.instance.isPremium.value ||
+    await AdHelper.whenReady;
+    if (!mounted ||
+        AppSettings.instance.isPremium.value ||
         !RemoteConfigService.instance.showBannerAd) {
       _isLoading = false;
       return;
