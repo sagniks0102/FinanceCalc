@@ -195,12 +195,26 @@ class _SliderInputCardState extends State<SliderInputCard> {
           ),
         ),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(widget.minLabel,
-              style:
-                  TextStyle(fontSize: 10, color: context.textSub.withValues(alpha: 0.8))),
-          Text(widget.maxLabel,
-              style:
-                  TextStyle(fontSize: 10, color: context.textSub.withValues(alpha: 0.8))),
+          Flexible(
+            child: Text(
+              widget.minLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontSize: 10, color: context.textSub.withValues(alpha: 0.8)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              widget.maxLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                  fontSize: 10, color: context.textSub.withValues(alpha: 0.8)),
+            ),
+          ),
         ]),
       ]),
     );

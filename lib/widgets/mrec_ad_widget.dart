@@ -109,11 +109,17 @@ class _MrecAdWidgetState extends State<MrecAdWidget> {
         }
 
         return Container(
-          width: 300,
-          height: 250,
-          margin: const EdgeInsets.symmetric(vertical: 8), // slightly less margin to look integrated
+          width: double.infinity,
+          margin: const EdgeInsets.symmetric(vertical: 8),
           alignment: Alignment.center,
-          child: AdWidget(ad: _mrecAd!),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(
+              width: 300,
+              height: 250,
+              child: AdWidget(ad: _mrecAd!),
+            ),
+          ),
         );
       },
     );

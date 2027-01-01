@@ -48,9 +48,21 @@ class _BreakdownTableState extends State<BreakdownTable> {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
     child: Row(
       children: widget.columns.map((c) {
-        Widget text = Text(c.title.tr,
+        Widget text = FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: c.align == TextAlign.left
+              ? Alignment.centerLeft
+              : c.align == TextAlign.right
+                  ? Alignment.centerRight
+                  : Alignment.center,
+          child: Text(
+            c.title.tr,
             textAlign: c.align,
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: c.color));
+            maxLines: 1,
+            style: TextStyle(
+                fontSize: 10, fontWeight: FontWeight.w700, color: c.color),
+          ),
+        );
         if (c.width != null) {
           return SizedBox(width: c.width, child: text);
         }
@@ -243,13 +255,25 @@ class _YearlyBreakdownAccordionState extends State<_YearlyBreakdownAccordion>
                       textVal = sum < 1 ? '₹0' : AppSettings.instance.formatNumber(sum);
                     }
                     
-                    Widget text = Text(
-                      textVal,
-                      textAlign: c.align,
-                      style: TextStyle(
-                        fontSize: 11, 
-                        color: isBalance ? context.textSub : c.color.withValues(alpha: 0.85),
-                        fontWeight: isBalance ? FontWeight.w600 : FontWeight.normal
+                    Widget text = FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: c.align == TextAlign.left
+                          ? Alignment.centerLeft
+                          : c.align == TextAlign.right
+                              ? Alignment.centerRight
+                              : Alignment.center,
+                      child: Text(
+                        textVal,
+                        textAlign: c.align,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: isBalance
+                              ? context.textSub
+                              : c.color.withValues(alpha: 0.85),
+                          fontWeight:
+                              isBalance ? FontWeight.w600 : FontWeight.normal,
+                        ),
                       ),
                     );
                     if (c.width != null) {
@@ -301,13 +325,24 @@ class _YearlyBreakdownAccordionState extends State<_YearlyBreakdownAccordion>
                       textVal = val < 1 ? '₹0' : AppSettings.instance.formatNumber(val);
                     }
                     
-                    Widget text = Text(
-                      textVal,
-                      textAlign: c.align,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: isFirst || isBalance ? FontWeight.w600 : FontWeight.w500,
-                        color: isFirst || isBalance ? context.text : c.color,
+                    Widget text = FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: c.align == TextAlign.left
+                          ? Alignment.centerLeft
+                          : c.align == TextAlign.right
+                              ? Alignment.centerRight
+                              : Alignment.center,
+                      child: Text(
+                        textVal,
+                        textAlign: c.align,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: isFirst || isBalance
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                          color: isFirst || isBalance ? context.text : c.color,
+                        ),
                       ),
                     );
                     if (c.width != null) {

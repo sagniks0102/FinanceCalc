@@ -21,6 +21,16 @@ class Responsive {
   /// Maximum readable content width on tablets / large landscape screens.
   static const double maxContentWidth = 780.0;
 
+  /// Returns the effective width used for scaling.
+  /// On landscape phones (wide width, short height), uses `shortestSide` so
+  /// fonts and icons don't blow up to tablet sizes on a short screen.
+  static double effectiveWidthFor(Size size) {
+    final isLandscapePhone =
+        size.width > size.height && size.shortestSide < tabletBreakpoint;
+    final raw = isLandscapePhone ? size.shortestSide : size.width;
+    return raw > maxContentWidth ? maxContentWidth : raw;
+  }
+
   /// Width-based scale factor clamped to avoid tiny text or oversized UI.
   static double scaleForWidth(double width) {
     if (width <= 0) return 1.0;
@@ -44,19 +54,27 @@ class Responsive {
   /// Wraps the root app child inside [MaterialApp.builder] to provide:
   /// - Responsive `textScaler` across all 45+ screens, dialogs, and sheets
   /// - Responsive default `IconTheme` size
-  /// - Centered max-width layout on tablets & wide landscape screens
+  /// - Centered max-width layout on tablets & wide landscape screens, with
+  ///   matching constrained `MediaQuery` width for children (e.g. adaptive ads)
   static Widget applyGlobal(BuildContext context, Widget child) {
     final mq = MediaQuery.of(context);
-    final width = mq.size.width;
+    final size = mq.size;
+    final width = size.width;
+    final effectiveWidth = effectiveWidthFor(size);
     final systemTextScale = mq.textScaler.scale(1.0);
-    final targetFontScale = fontScaleFor(width, systemTextScale);
-    final targetIconSize = 24.0 * iconScaleFor(width);
+    final targetFontScale = fontScaleFor(effectiveWidth, systemTextScale);
+    final targetIconSize = 24.0 * iconScaleFor(effectiveWidth);
 
     final theme = Theme.of(context);
     final bgColor = theme.scaffoldBackgroundColor;
 
+    final isWidthConstrained = width > maxContentWidth;
+    final targetSize =
+        isWidthConstrained ? Size(maxContentWidth, size.height) : size;
+
     final scaledChild = MediaQuery(
       data: mq.copyWith(
+        size: targetSize,
         textScaler: TextScaler.linear(targetFontScale),
       ),
       child: IconTheme.merge(
@@ -65,7 +83,7 @@ class Responsive {
       ),
     );
 
-    if (width > maxContentWidth) {
+    if (isWidthConstrained) {
       return ColoredBox(
         color: bgColor,
         child: Center(
@@ -83,24 +101,24 @@ class Responsive {
 
 /// Convenient BuildContext extensions for responsive sizing.
 extension ResponsiveContext on BuildContext {
-  double get _screenWidth {
-    final raw = MediaQuery.sizeOf(this).width;
-    return raw > Responsive.maxContentWidth ? Responsive.maxContentWidth : raw;
-  }
+  Size get _screenSize => MediaQuery.sizeOf(this);
 
-  bool get isCompact => MediaQuery.sizeOf(this).width < 360;
-  bool get isTablet => MediaQuery.sizeOf(this).width >= Responsive.tabletBreakpoint;
+  double get _effectiveWidth => Responsive.effectiveWidthFor(_screenSize);
 
-  double get responsiveScale => Responsive.scaleForWidth(_screenWidth);
+  bool get isCompact => _effectiveWidth < 360;
+  bool get isLandscape => _screenSize.width > _screenSize.height;
+  bool get isTablet => _screenSize.shortestSide >= Responsive.tabletBreakpoint;
+
+  double get responsiveScale => Responsive.scaleForWidth(_effectiveWidth);
 
   /// Responsive dimension for padding, margins, card widths, and heights.
   double rSpace(double size) => size * responsiveScale;
 
   /// Responsive icon size for explicit `Icon(..., size: ...)` calls.
-  double rIcon(double size) => size * Responsive.iconScaleFor(_screenWidth);
+  double rIcon(double size) => size * Responsive.iconScaleFor(_effectiveWidth);
 
   /// Responsive font size (note: global `textScaler` already scales `Text`
   /// widgets, so use this sparingly only when a widget ignores `textScaler`).
   double rFont(double size) =>
-      size * Responsive.scaleForWidth(_screenWidth).clamp(0.86, 1.22);
+      size * Responsive.scaleForWidth(_effectiveWidth).clamp(0.86, 1.22);
 }

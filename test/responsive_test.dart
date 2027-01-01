@@ -50,5 +50,40 @@ void main() {
       expect(capturedScaler.scale(1.0), closeTo(0.895, 0.01));
       expect(capturedIconSize, closeTo(24.0 * 0.85, 0.01));
     });
+
+    test('effectiveWidthFor uses shortestSide on landscape phones', () {
+      expect(Responsive.effectiveWidthFor(const Size(390, 844)), equals(390));
+      expect(Responsive.effectiveWidthFor(const Size(844, 390)), equals(390));
+      expect(Responsive.effectiveWidthFor(const Size(1024, 768)), equals(780));
+    });
+
+    testWidgets('applyGlobal constrains MediaQuery width to maxContentWidth on tablets',
+        (tester) async {
+      late Size capturedSize;
+      late double capturedScale;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(size: Size(1024, 768)),
+            child: Builder(
+              builder: (context) => Responsive.applyGlobal(
+                context,
+                Builder(
+                  builder: (inner) {
+                    capturedSize = MediaQuery.sizeOf(inner);
+                    capturedScale = MediaQuery.textScalerOf(inner).scale(1.0);
+                    return const SizedBox.shrink();
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(capturedSize.width, equals(Responsive.maxContentWidth));
+      expect(capturedScale, closeTo(Responsive.fontScaleFor(780, 1.0), 0.01));
+    });
   });
 }
