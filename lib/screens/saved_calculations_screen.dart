@@ -145,7 +145,10 @@ class _SavedCalculationsScreenState extends State<SavedCalculationsScreen> {
         title: Text(
           'Saved Calculations',
           style: TextStyle(
-              color: context.text, fontSize: 18, fontWeight: FontWeight.w500),
+            color: context.text,
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
       body: Consumer<SavedCalculationsProvider>(
@@ -159,15 +162,19 @@ class _SavedCalculationsScreenState extends State<SavedCalculationsScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.save_outlined,
-                      size: 80, color: context.textSub.withValues(alpha: 0.3)),
+                  Icon(
+                    Icons.save_outlined,
+                    size: 80,
+                    color: context.textSub.withValues(alpha: 0.3),
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     'No saved calculations yet',
                     style: TextStyle(
-                        fontSize: 16,
-                        color: context.textSub,
-                        fontWeight: FontWeight.w500),
+                      fontSize: 16,
+                      color: context.textSub,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
@@ -180,14 +187,15 @@ class _SavedCalculationsScreenState extends State<SavedCalculationsScreen> {
           }
           final sortedTypes = counts.keys.toList()..sort();
           final availableTypes = ['All', ...sortedTypes];
-          final activeFilter =
-              availableTypes.contains(_selectedType) ? _selectedType : 'All';
+          final activeFilter = availableTypes.contains(_selectedType)
+              ? _selectedType
+              : 'All';
 
           final filtered = activeFilter == 'All'
               ? provider.calculations
               : provider.calculations
-                  .where((c) => c.type == activeFilter)
-                  .toList();
+                    .where((c) => c.type == activeFilter)
+                    .toList();
 
           return Column(
             children: [
@@ -220,12 +228,14 @@ class _SavedCalculationsScreenState extends State<SavedCalculationsScreen> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF6366F1)
-                                .withValues(alpha: 0.14),
+                            color: const Color(
+                              0xFF6366F1,
+                            ).withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(
-                              color: const Color(0xFF6366F1)
-                                  .withValues(alpha: 0.40),
+                              color: const Color(
+                                0xFF6366F1,
+                              ).withValues(alpha: 0.40),
                             ),
                           ),
                           child: DropdownButtonHideUnderline(
@@ -240,7 +250,7 @@ class _SavedCalculationsScreenState extends State<SavedCalculationsScreen> {
                               icon: const Icon(
                                 Icons.keyboard_arrow_down_rounded,
                                 size: 20,
-                                color: Color(0xFF6366F1),
+                                color: Color(0xFF10B981),
                               ),
                               style: TextStyle(
                                 color: context.text,
@@ -266,7 +276,7 @@ class _SavedCalculationsScreenState extends State<SavedCalculationsScreen> {
                                                 ? FontWeight.w700
                                                 : FontWeight.w500,
                                             color: isSelected
-                                                ? const Color(0xFF6366F1)
+                                                ? const Color(0xFF10B981)
                                                 : context.text,
                                           ),
                                         ),
@@ -278,17 +288,19 @@ class _SavedCalculationsScreenState extends State<SavedCalculationsScreen> {
                                           vertical: 2,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF6366F1)
-                                              .withValues(alpha: 0.14),
-                                          borderRadius:
-                                              BorderRadius.circular(10),
+                                          color: const Color(
+                                            0xFF6366F1,
+                                          ).withValues(alpha: 0.14),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
                                         ),
                                         child: Text(
                                           '$count',
                                           style: const TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w700,
-                                            color: Color(0xFF6366F1),
+                                            color: Color(0xFF10B981),
                                           ),
                                         ),
                                       ),
@@ -348,25 +360,30 @@ class _SavedCalculationsScreenState extends State<SavedCalculationsScreen> {
                                     child: Text(
                                       calc.title,
                                       style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                          color: context.text),
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: context.text,
+                                      ),
                                     ),
                                   ),
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 4),
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF10B981)
-                                          .withValues(alpha: 0.1),
+                                      color: const Color(
+                                        0xFF10B981,
+                                      ).withValues(alpha: 0.1),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
                                       calc.type,
                                       style: const TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
-                                          color: Color(0xFF10B981)),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF10B981),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -375,7 +392,9 @@ class _SavedCalculationsScreenState extends State<SavedCalculationsScreen> {
                               Text(
                                 calc.resultSummary,
                                 style: TextStyle(
-                                    fontSize: 14, color: context.textSub),
+                                  fontSize: 14,
+                                  color: context.textSub,
+                                ),
                               ),
                               const SizedBox(height: 8),
                               Row(
@@ -385,16 +404,24 @@ class _SavedCalculationsScreenState extends State<SavedCalculationsScreen> {
                                   Text(
                                     '${calc.date.day}/${calc.date.month}/${calc.date.year}',
                                     style: TextStyle(
-                                        fontSize: 12,
-                                        color: context.textSub
-                                            .withValues(alpha: 0.5)),
+                                      fontSize: 12,
+                                      color: context.textSub.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                    ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.delete_outline,
-                                        color: Colors.redAccent, size: 20),
+                                    icon: const Icon(
+                                      Icons.delete_outline,
+                                      color: Colors.redAccent,
+                                      size: 20,
+                                    ),
                                     onPressed: () {
                                       _showDeleteConfirmation(
-                                          context, calc.id!, provider);
+                                        context,
+                                        calc.id!,
+                                        provider,
+                                      );
                                     },
                                   ),
                                 ],
@@ -415,16 +442,23 @@ class _SavedCalculationsScreenState extends State<SavedCalculationsScreen> {
   }
 
   void _showDeleteConfirmation(
-      BuildContext context, int id, SavedCalculationsProvider provider) {
+    BuildContext context,
+    int id,
+    SavedCalculationsProvider provider,
+  ) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Delete Calculation',
-            style: TextStyle(color: context.text, fontWeight: FontWeight.bold)),
-        content: Text('Are you sure you want to delete this calculation?',
-            style: TextStyle(color: context.textSub)),
+        title: Text(
+          'Delete Calculation',
+          style: TextStyle(color: context.text, fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          'Are you sure you want to delete this calculation?',
+          style: TextStyle(color: context.textSub),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
