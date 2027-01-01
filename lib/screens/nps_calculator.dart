@@ -143,7 +143,8 @@ class _NPSCalculatorScreenState extends State<NPSCalculatorScreen> {
       InfoBlock.bullets([
         'Min 40% must be used to buy annuity at 60',
         'Up to 60% can be withdrawn as lumpsum (tax-free)',
-        'Tax benefit: ₹1.5L under 80C + extra ₹50K under 80CCD(1B)',
+        'Tax benefit: ₹1.5L under 80C/s.123 + ₹50K under 80CCD(1B)/s.124(3) (Old Regime); up to 14% employer NPS allowed in New Regime',
+        'Estimated monthly pension assumes a 6% p.a. annuity rate (varies by insurer)',
         'Choice of fund managers and asset allocation',
         'Tier-I (locked till 60) and Tier-II (flexible) accounts',
         'Partial withdrawal allowed for specific purposes after 3 years',

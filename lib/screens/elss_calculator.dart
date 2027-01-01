@@ -119,9 +119,9 @@ class _ELSSCalculatorScreenState extends State<ELSSCalculatorScreen> {
     InfoItem(icon: Icons.lightbulb_rounded, title: 'Key Features', blocks: [
       InfoBlock.bullets([
         'Lock-in period: 3 years (shortest among 80C)',
-        'Tax benefit up to ₹1.5 lakh under Section 80C',
+        'Tax benefit up to ₹1.5 lakh under Section 80C / s.123 (Old Regime)',
         'Market-linked returns (historically 12-15% CAGR)',
-        'LTCG above ₹1 lakh taxed at 10%',
+        'LTCG above ₹1.25 lakh taxed at 12.5% (+ 4% cess)',
         'Can invest via SIP or lump sum',
         'No upper limit on investment',
       ]),

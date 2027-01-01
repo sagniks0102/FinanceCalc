@@ -150,10 +150,10 @@ class _SSACalculatorScreenState extends State<SSACalculatorScreen> {
         'Account can be opened for girl child below 10 years',
         'Min deposit ₹250/year, Max ₹1.5 lakh/year',
         'Deposit required for first 15 years only',
-        'Account matures when girl turns 21',
+        'Account matures 21 years from the date of opening',
         'Partial withdrawal (50%) allowed after girl turns 18',
-        'Tax-free under Section 80C (EEE status)',
-        'Current rate: 8.2% p.a. (Q1 FY 2024-25)',
+        'Tax-free under Section 80C / s.123 (EEE status; deduction Old Regime only)',
+        'Current rate: 8.2% p.a. (Q4 FY 2026-27)',
       ]),
     ]),
   ]);

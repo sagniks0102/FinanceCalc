@@ -594,7 +594,7 @@ class _FDCalculatorScreenState extends State<FDCalculatorScreen> {
             cons: [
               'Lower returns vs. equity over long term',
               'Interest is fully taxable as per income slab',
-              'TDS deducted if interest > ₹40K/year (non-senior)',
+              'TDS deducted if interest > ₹50K/year (non-senior)',
               'Premature withdrawal penalty (0.5–1%)',
               'Returns may not beat inflation over long periods',
             ],
@@ -620,8 +620,8 @@ class _FDCalculatorScreenState extends State<FDCalculatorScreen> {
         blocks: [
           InfoBlock.bullets([
             'Interest from FD is fully taxable — added to income and taxed at your slab rate.',
-            'TDS of 10% deducted if annual interest exceeds ₹40,000 (₹50,000 for senior citizens).',
-            'Tax-Saving FD (5-year lock-in): deduction up to ₹1.5L under Section 80C.',
+            'TDS of 10% deducted if annual interest exceeds ₹50,000 (₹1,00,000 for senior citizens, Budget 2025).',
+            'Tax-Saving FD (5-year lock-in): deduction up to ₹1.5L under Section 80C / s.123 (Old Regime).',
             'Tax-Saving FD interest is still taxable — only the principal qualifies for 80C.',
           ]),
         ],

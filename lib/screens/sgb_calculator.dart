@@ -161,7 +161,7 @@ class _SGBCalculatorScreenState extends State<SGBCalculatorScreen> {
       ('Est. Maturity Gold Price (Per Gram)', AppSettings.instance.formatRupee(_futureGoldPrice, noDecimals: true), context.text),
       ('Est. Maturity Gold Value', AppSettings.instance.formatRupee(_maturityValue, noDecimals: true), const Color(0xFF059669)),
       ('Total Returns (Value + Interest)', AppSettings.instance.formatRupee(_totalReturns, noDecimals: true), const Color(0xFF059669)),
-      ('Net Profits (Post Tax)', AppSettings.instance.formatRupee(_netProfit, noDecimals: true), const Color(0xFF059669)),
+      ('Net Profit (2.5% interest taxable)', AppSettings.instance.formatRupee(_netProfit, noDecimals: true), const Color(0xFF059669)),
     ];
 
     return Padding(

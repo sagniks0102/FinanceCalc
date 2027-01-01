@@ -99,7 +99,7 @@ class _APSCalculatorScreenState extends State<APSCalculatorScreen> {
       ('Monthly contribution', '₹ ${_monthlyContribution.toInt()}', _accent),
       ('Contribution years', '${(60 - _age).toInt()} years (till age 60)', context.text),
       ('Total contribution', AppSettings.instance.formatRupee(_totalContribution, noDecimals: true), context.text),
-      ('Govt co-contributes', '50% of your contribution', const Color(0xFF059669)),
+      ('Govt co-contribution', 'Only for 2015-16 joiners (discontinued for new)', context.textSub),
       ('Spouse pension', '₹ ${_pensionAmount.toInt()}/month (after subscriber)', const Color(0xFF059669)),
       ('Nominee lumpsum', AppSettings.instance.formatRupee(_nomineeLumpsum, noDecimals: true), const Color(0xFF059669)),
     ];
@@ -126,10 +126,10 @@ class _APSCalculatorScreenState extends State<APSCalculatorScreen> {
     ]),
     InfoItem(icon: Icons.lightbulb_rounded, title: 'Key Features', blocks: [
       InfoBlock.bullets([
-        'Age: 18-40 years can join',
+        'Age: 18-40 years can join (income tax payers barred since Oct 1, 2022)',
         'Fixed pension: ₹1,000 to ₹5,000/month',
-        'Government co-contributes 50% (for non-taxpayers, joined before Oct 2022)',
-        'Tax benefit under Section 80CCD',
+        '50% Govt co-contribution applied only to non-taxpayers who joined Jun 2015–Mar 2016 (for 5 years)',
+        'Tax benefit under Section 80CCD / s.124 (Old Regime)',
         'Same pension continues for spouse after death',
         'Nominee gets lumpsum corpus amount',
       ]),

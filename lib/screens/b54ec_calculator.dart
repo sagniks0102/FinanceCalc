@@ -19,7 +19,7 @@ class _B54ECCalculatorScreenState extends State<B54ECCalculatorScreen> {
   static const int _tenureYears = 5;
   static const double _interestRate = 5.25;
 
-  double get _taxSaved => _bondInvestment * (_taxRate / 100);
+  double get _taxSaved => _bondInvestment * (_taxRate / 100) * 1.04; // incl. 4% cess
   double get _annualInterest => _bondInvestment * (_interestRate / 100);
   double get _totalInterest => _annualInterest * _tenureYears;
   double get _maturityAmount => _bondInvestment;

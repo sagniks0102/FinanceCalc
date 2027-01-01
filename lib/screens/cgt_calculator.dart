@@ -26,8 +26,8 @@ class _CGTCalculatorScreenState extends State<CGTCalculatorScreen> {
     } else if (_assetType == 'Real Estate') {
       return _holdingMonths > 24;
     } else {
-      // Debt / Gold
-      return _holdingMonths > 36;
+      // Gold / Unlisted Debt
+      return _holdingMonths > 24;
     }
   }
 
@@ -39,8 +39,8 @@ class _CGTCalculatorScreenState extends State<CGTCalculatorScreen> {
     } else if (_assetType == 'Real Estate') {
       return _isLTCG ? 12.5 : 30.0; // STCG is slab rate, assume 30% for illustration
     } else {
-      // Debt / Gold
-      return _isLTCG ? 20.0 : 30.0;
+      // Gold / Unlisted Debt (physical gold LTCG > 24 mo @ 12.5% without indexation)
+      return _isLTCG ? 12.5 : 30.0;
     }
   }
 
@@ -270,12 +270,12 @@ class _CGTCalculatorScreenState extends State<CGTCalculatorScreen> {
     InfoItem(icon: Icons.help_outline_rounded, title: 'What is Capital Gains Tax?', blocks: [
       InfoBlock.paragraph('Any profit or gain that arises from the sale of a \'capital asset\' is a capital gain. This gain is charged to tax under the Income Tax Act under \'Capital Gains\'.'),
     ]),
-    InfoItem(icon: Icons.info_outline, title: 'Classification and Tax Rules (FY 2024-25)', blocks: [
+    InfoItem(icon: Icons.info_outline, title: 'Classification and Tax Rules (Post-Budget 2024)', blocks: [
       InfoBlock.bullets([
         'Equity: Short-term (STCG) if held <= 12 months (taxed at 20%). Long-term (LTCG) if held > 12 months (taxed at 12.5% on gains exceeding ₹1.25 Lakhs).',
-        'Real Estate: STCG if held <= 24 months (taxed at slab rates). LTCG if held > 24 months (taxed at 12.5% without indexation).',
-        'Debt Mutual Funds: Capital gains on debt mutual funds are taxed at the investor\'s income tax slab rates regardless of holding period (STCG/LTCG classified by holding periods for other assets).',
-        'Gold & Bonds: STCG if held <= 36 months (taxed at slab rates). LTCG if held > 36 months (taxed at 12.5% without indexation).',
+        'Real Estate: STCG if held <= 24 months (taxed at slab rates). LTCG if held > 24 months (taxed at 12.5% without indexation; properties acquired before Jul 23, 2024 may opt for 20% with indexation for resident individuals).',
+        'Debt Mutual Funds: Gains on specified debt mutual funds acquired on/after Apr 1, 2023 are taxed at slab rates regardless of holding period.',
+        'Physical Gold & Unlisted Bonds: STCG if held <= 24 months (taxed at slab rates). LTCG if held > 24 months (taxed at 12.5% without indexation).',
       ]),
     ]),
   ]);

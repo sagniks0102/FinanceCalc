@@ -351,7 +351,7 @@ class _RDCalculatorScreenState extends State<RDCalculatorScreen> {
         blocks: [
           InfoBlock.bullets([
             'RD interest is taxable as income, added to your total income and taxed at slab rate.',
-            'TDS of 10% is deducted if annual interest across all deposits in a bank exceeds ₹40,000.',
+            'TDS of 10% is deducted if annual interest across all deposits in a bank exceeds ₹50,000 (₹1,00,000 for senior citizens, Budget 2025).',
             'Submit Form 15G (or 15H for seniors) to avoid TDS if income is below taxable limit.',
             'No Section 80C benefit available on RDs (unlike Tax-Saving FD).',
           ]),

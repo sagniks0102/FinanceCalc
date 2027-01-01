@@ -54,6 +54,7 @@ class _SWPCalculatorScreenState extends State<SWPCalculatorScreen> {
   int get _exhaustMonths {
     final r = _rate / 12 / 100;
     if (r == 0) {
+      if (_withdrawal <= 0) return -1;
       return (_corpus / _withdrawal).floor();
     }
     // Solve: PV*(1+r)^n = W*((1+r)^n - 1)/r*(1+r)
@@ -305,8 +306,8 @@ class _SWPCalculatorScreenState extends State<SWPCalculatorScreen> {
   }
 
   Widget _breakdown() {
-    final monthlyReturn = _corpus * (_rate / 12 / 100);
-    final sustainableWithdrawal = monthlyReturn;
+    final r = _rate / 12 / 100;
+    final sustainableWithdrawal = r == 0 ? 0.0 : _corpus * r / (1 + r);
     final rows = [
       ('Initial corpus'.tr, AppSettings.instance.formatRupee(_corpus, noDecimals: true), context.text),
       ('Monthly withdrawal'.tr, AppSettings.instance.formatRupee(_withdrawal, noDecimals: true), context.text),

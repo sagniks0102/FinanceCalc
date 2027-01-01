@@ -28,8 +28,9 @@ class _KVPCalculatorScreenState extends State<KVPCalculatorScreen> {
   //   At 7.5%: doubling = 115 months (9 yr 7 mo) — matches info card.
   double get _monthsToDouble => FinancialMath.calculateKvpMonthsToDouble(_rate);
 
-  int get _yearsToDouble => (_monthsToDouble / 12).floor();
-  int get _remainingMonths => (_monthsToDouble % 12).round();
+  int get _roundedMonths => _monthsToDouble.round();
+  int get _yearsToDouble => _roundedMonths ~/ 12;
+  int get _remainingMonths => _roundedMonths % 12;
   double get _maturity => _investment * 2;
   double get _interest => _investment;
 

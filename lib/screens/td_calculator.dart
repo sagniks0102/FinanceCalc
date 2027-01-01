@@ -76,12 +76,72 @@ class _TDCalculatorScreenState extends State<TDCalculatorScreen> {
   ]));
   Widget _vDiv() => Container(width: 1, height: 32, color: Colors.white.withOpacity(0.2), margin: const EdgeInsets.symmetric(horizontal: 4));
 
+  static const Map<int, double> _officialRates = {
+    1: 6.9,
+    2: 7.0,
+    3: 7.1,
+    5: 7.5,
+  };
+
+  void _selectTenure(int years) {
+    setState(() {
+      _years = years.toDouble();
+      _rate = _officialRates[years] ?? _rate;
+    });
+  }
+
   Widget _sliders() => Padding(padding: const EdgeInsets.all(16), child: Column(children: [
     SliderInputCard(label: 'Deposit Amount', value: _principal, min: 1000, max: 5000000, divisions: 199, color: _accent, minLabel: '₹1K', maxLabel: '₹50L', isRupee: true, onChanged: (v) => setState(() => _principal = v)),
     const SizedBox(height: 12),
     SliderInputCard(label: 'Interest Rate (% p.a.)', value: _rate, min: 5, max: 12, divisions: 70, color: const Color(0xFF059669), minLabel: '5%', maxLabel: '12%', suffix: '%', isDecimal: true, onChanged: (v) => setState(() => _rate = v)),
     const SizedBox(height: 12),
-    SliderInputCard(label: 'Tenure (Years)', value: _years, min: 1, max: 5, divisions: 4, color: const Color(0xFF6366F1), minLabel: '1 yr', maxLabel: '5 yrs', suffix: ' yrs', onChanged: (v) => setState(() => _years = v)),
+    Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: context.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: context.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Tenure (Years)', style: TextStyle(fontSize: 12, color: context.textSub)),
+          const SizedBox(height: 10),
+          Row(
+            children: _officialRates.keys.map((y) {
+              final selected = _years.toInt() == y;
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: y == 5 ? 0 : 8),
+                  child: GestureDetector(
+                    onTap: () => _selectTenure(y),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        color: selected ? const Color(0xFF6366F1) : context.bg,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: selected ? const Color(0xFF6366F1) : context.border,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        '$y yr${y > 1 ? 's' : ''}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: selected ? Colors.white : context.textSub,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    ),
   ]));
 
   Widget _breakdown() {
@@ -90,7 +150,7 @@ class _TDCalculatorScreenState extends State<TDCalculatorScreen> {
       ('Interest rate', '${_rate.toStringAsFixed(1)}% p.a. (compounded quarterly)', context.text),
       ('Tenure', '${_years.toInt()} year(s)', context.text),
       ('Interest earned', AppSettings.instance.formatRupee(_interest, noDecimals: true), const Color(0xFF7C3AED)),
-      ('Maturity amount', AppSettings.instance.formatRupee(_maturity, noDecimals: true), const Color(0xFF059669)),
+      ('Maturity value', AppSettings.instance.formatRupee(_maturity, noDecimals: true), const Color(0xFF059669)),
     ];
     return Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
@@ -111,16 +171,16 @@ class _TDCalculatorScreenState extends State<TDCalculatorScreen> {
 
   Widget _infoSection() => CalculatorInfoSection(title: 'About Time Deposit', accentColor: _accent, items: const [
     InfoItem(icon: Icons.help_outline_rounded, title: 'What is Post Office TD?', blocks: [
-      InfoBlock.paragraph('Post Office Time Deposit is similar to a bank FD. You deposit a lump sum for a fixed tenure (1 to 5 years) and earn interest compounded quarterly.'),
+      InfoBlock.paragraph('Post Office Time Deposit is similar to a bank FD. You deposit a lump sum for a fixed tenure (1, 2, 3, or 5 years) and earn interest compounded quarterly, payable annually.'),
     ]),
     InfoItem(icon: Icons.lightbulb_rounded, title: 'Key Features', blocks: [
       InfoBlock.bullets([
-        'Available in 1, 2, 3, and 5 year tenures',
+        'Available only in 1, 2, 3, and 5 year tenures (no 4-year TD)',
         'Min deposit: ₹1,000, no maximum limit',
-        'Interest compounded quarterly, paid at maturity',
-        '5-year TD qualifies for 80C tax benefit',
+        'Interest compounded quarterly and payable annually',
+        '5-year TD qualifies for Section 80C / s.123 tax benefit (Old Regime)',
         'Premature withdrawal allowed after 6 months',
-        'Current rates: 6.9% (1yr), 7.0% (2yr), 7.1% (3yr), 7.5% (5yr)',
+        'Q4 FY 2026-27 rates: 6.9% (1yr), 7.0% (2yr), 7.1% (3yr), 7.5% (5yr)',
       ]),
     ]),
   ]);

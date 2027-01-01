@@ -19,11 +19,12 @@ class _SCSSCalculatorScreenState extends State<SCSSCalculatorScreen> {
 
   static const Color _accent = Color(0xFF9333EA);
 
-  // SCSS pays quarterly interest
+  // SCSS pays quarterly interest; only the principal is returned at maturity
   double get _quarterlyInterest => _deposit * (_rate / 100) / 4;
   double get _yearlyInterest => _deposit * (_rate / 100);
   double get _totalInterest => _yearlyInterest * _tenure;
-  double get _maturity => _deposit + _totalInterest;
+  double get _maturity => _deposit;
+  double get _totalValue => _deposit + _totalInterest;
 
   @override
   Widget build(BuildContext context) {
@@ -52,18 +53,18 @@ class _SCSSCalculatorScreenState extends State<SCSSCalculatorScreen> {
     decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF9333EA), Color(0xFFA855F7)])),
     padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('Maturity Amount', style: TextStyle(color: Colors.white70, fontSize: 12)),
+      const Text('Quarterly Interest Payout', style: TextStyle(color: Colors.white70, fontSize: 12)),
       const SizedBox(height: 4),
       FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
         child: RichText(text: TextSpan(children: [
           const TextSpan(text: '₹ ', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w500, height: 1.6)),
-          TextSpan(text: AppSettings.instance.formatNumber(_maturity), style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+          TextSpan(text: AppSettings.instance.formatNumber(_quarterlyInterest), style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
         ]))),
       const SizedBox(height: 16),
       Row(children: [
-        _stat('Deposit', AppSettings.instance.formatShort(_deposit)),
-        _vDiv(), _stat('Total Interest', AppSettings.instance.formatShort(_totalInterest)),
-        _vDiv(), _stat('Quarterly\nPayout', AppSettings.instance.formatShort(_quarterlyInterest)),
+        _stat('Principal\nReturned', AppSettings.instance.formatShort(_maturity)),
+        _vDiv(), _stat('Total\nInterest', AppSettings.instance.formatShort(_totalInterest)),
+        _vDiv(), _stat('Total\nValue', AppSettings.instance.formatShort(_totalValue)),
       ]),
     ]),
   );
@@ -90,7 +91,8 @@ class _SCSSCalculatorScreenState extends State<SCSSCalculatorScreen> {
       ('Quarterly interest payout', AppSettings.instance.formatRupee(_quarterlyInterest, noDecimals: true), const Color(0xFF9333EA)),
       ('Yearly interest', AppSettings.instance.formatRupee(_yearlyInterest, noDecimals: true), const Color(0xFF9333EA)),
       ('Total interest earned', AppSettings.instance.formatRupee(_totalInterest, noDecimals: true), const Color(0xFF059669)),
-      ('Maturity amount', AppSettings.instance.formatRupee(_maturity, noDecimals: true), const Color(0xFF059669)),
+      ('Principal returned at maturity', AppSettings.instance.formatRupee(_maturity, noDecimals: true), context.text),
+      ('Total received (principal + interest)', AppSettings.instance.formatRupee(_totalValue, noDecimals: true), const Color(0xFF059669)),
     ];
     return Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
@@ -119,9 +121,9 @@ class _SCSSCalculatorScreenState extends State<SCSSCalculatorScreen> {
         'Max deposit: ₹30 lakh (increased from ₹15L in Budget 2023)',
         'Tenure: 5 years, extendable by 3 years',
         'Interest paid quarterly (Apr, Jul, Oct, Jan)',
-        'Tax benefit under Section 80C up to ₹1.5 lakh',
-        'TDS applicable if interest > ₹50,000/year',
-        'Current rate: 8.2% p.a. (Q1 FY 2024-25)',
+        'Tax benefit under Section 80C / s.123 up to ₹1.5 lakh (Old Regime)',
+        'TDS applicable if interest > ₹1,00,000/year (senior citizens, Budget 2025)',
+        'Current rate: 8.2% p.a. (Q4 FY 2026-27)',
       ]),
     ]),
   ]);

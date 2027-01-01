@@ -32,6 +32,7 @@ class _RPLICalculatorScreenState extends State<RPLICalculatorScreen> {
 
   double get _monthlyPremium => (_sumAssured / 1000) * _premiumRate;
   double get _gst => _monthlyPremium * 0.045; // 4.5% GST first year
+  double get _renewalGst => _monthlyPremium * 0.0225; // 2.25% GST renewal years
   double get _totalMonthly => _monthlyPremium + _gst;
 
   // RPLI bonus rates (approx ₹48 per ₹1000 SA for Endowment, ₹60 for Whole Life)
@@ -42,7 +43,11 @@ class _RPLICalculatorScreenState extends State<RPLICalculatorScreen> {
   double get _annualBonus => (_sumAssured / 1000) * _bonusRatePer1000;
   double get _totalBonus => _annualBonus * _termYears;
   double get _maturityAmount => _sumAssured + _totalBonus;
-  double get _totalPremiumPaid => _totalMonthly * _termYears * 12;
+  double get _totalPremiumPaid {
+    final renewalYears = (_termYears - 1).clamp(0, 50);
+    return (_monthlyPremium + _gst) * 12 +
+        (_monthlyPremium + _renewalGst) * renewalYears * 12;
+  }
 
   @override
   Widget build(BuildContext context) {

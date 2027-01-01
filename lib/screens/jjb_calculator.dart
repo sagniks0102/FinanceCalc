@@ -185,7 +185,7 @@ class _JJBCalculatorScreenState extends State<JJBCalculatorScreen> {
         'Eligibility: Savings bank account holders aged between 18 and 50 years.',
         'Premium: ₹436 per annum per member, auto-debited from the account.',
         'Policy Term: 1st June to 31st May of the subsequent year.',
-        'Coverage: ₹2,000,000 (2 Lakhs) paid to the nominee upon the death of the insured.',
+        'Coverage: ₹2,00,000 (2 Lakhs) paid to the nominee upon the death of the insured.',
         'Risk cover starts 30 days after enrollment (excluding death by accident).',
       ]),
     ]),

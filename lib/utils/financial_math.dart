@@ -339,8 +339,9 @@ class FinancialMath {
   /// Computes Capital Gains Tax under Finance (No. 2) Act 2024 with mandatory 4% cess.
   ///
   /// - Equity: LTCG > 12 months (12.5% on gains exceeding ₹1.25L exemption), STCG 20%.
-  /// - Real Estate: LTCG > 24 months (12.5%), STCG 30%.
-  /// - Debt / Gold: LTCG > 36 months (20%), STCG 30%.
+  /// - Real Estate: LTCG > 24 months (12.5% without indexation), STCG 30% (illustrative slab).
+  /// - Debt / Gold: Physical gold LTCG > 24 months (12.5% without indexation), STCG 30% (illustrative slab).
+  ///   Note: Specified Debt Mutual Funds acquired on/after Apr 1, 2023 are taxed at slab rate regardless of holding period.
   /// - Mandates 4% Health & Education Cess on all tax liabilities.
   static ({
     double gains,
@@ -371,9 +372,9 @@ class FinancialMath {
       isLtcg = holdingMonths > 24;
       taxRate = isLtcg ? 12.5 : 30.0;
     } else {
-      // Debt / Gold
-      isLtcg = holdingMonths > 36;
-      taxRate = isLtcg ? 20.0 : 30.0;
+      // Gold / Unlisted Debt (physical gold LTCG > 24 months at 12.5% without indexation)
+      isLtcg = holdingMonths > 24;
+      taxRate = isLtcg ? 12.5 : 30.0;
     }
 
     final baseTax = taxableGains * (taxRate / 100);

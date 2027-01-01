@@ -223,6 +223,20 @@ void main() {
       expect(cgt.taxPayable, closeTo(22750.0, 0.01));
       expect(cgt.netProfit, closeTo(277250.0, 0.01));
     });
+
+    test('Uses 12.5% LTCG (>24 mo) + 4% cess for Gold / Unlisted Debt', () {
+      // Gain = ₹2,00,000, Holding = 30 mo -> LTCG @ 12.5% = ₹25,000 + 4% cess = ₹26,000.
+      final cgt = FinancialMath.calculateCgt(
+        purchasePrice: 300000,
+        salePrice: 500000,
+        holdingMonths: 30,
+        assetType: 'Debt/Gold',
+      );
+      expect(cgt.gains, equals(200000.0));
+      expect(cgt.isLtcg, isTrue);
+      expect(cgt.taxPayable, closeTo(26000.0, 0.01));
+      expect(cgt.netProfit, closeTo(174000.0, 0.01));
+    });
   });
 
   group('FUN-01 & FUN-02: AppSettings Persistence and Number Formatting', () {

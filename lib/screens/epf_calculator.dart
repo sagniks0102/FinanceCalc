@@ -370,16 +370,16 @@ class _EPFCalculatorScreenState extends State<EPFCalculatorScreen> {
         icon: Icons.functions_rounded,
         title: 'How is EPF corpus calculated?',
         blocks: [
-          InfoBlock.paragraph('Calculated month-by-month accounting for salary growth:'),
+          InfoBlock.paragraph('Interest accrues on the running monthly balance and is credited once at the end of each financial year:'),
           InfoBlock.formula(
-            'For each month m:\n'
-            '  Salary_m = BasicSalary × (1 + Growth%)^year\n'
-            '  Contrib_m = Salary_m × (Emp% + 3.67%) / 100\n'
-            '  FV_m = Contrib_m × (1 + r)^months_remaining\n\n'
-            'Total Corpus = Σ FV_m\n'
-            'r = 8.25% ÷ 12 ÷ 100 (monthly rate)',
+            'For each year y, month m (1..12):\n'
+            '  Salary_y = BasicSalary × (1 + Growth%)^y\n'
+            '  MonthlyContrib = Salary_y × (Emp% + 3.67%) / 100\n'
+            '  YearlyInterest += Balance × (Rate / 12 / 100)\n'
+            '  Balance += MonthlyContrib\n'
+            'End of year: Balance += YearlyInterest',
           ),
-          InfoBlock.tip('Rate of interest (8.25% for FY 2023-24) is fixed by EPFO and announced annually.'),
+          InfoBlock.tip('Latest declared EPF rate is 8.25% (FY 2025-26). Mandatory PF wage ceiling increased to ₹25,000/mo effective Sept 17, 2026 (EPF Scheme, 2026).'),
         ],
       ),
       InfoItem(

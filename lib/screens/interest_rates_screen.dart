@@ -18,7 +18,7 @@ class InterestRatesScreen extends StatelessWidget {
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _header(context, 'Small Savings Schemes (Q1 FY 2024-25)', const Color(0xFF6366F1)),
+          _header(context, 'Small Savings Schemes (Q4 FY 2026-27)', const Color(0xFF6366F1)),
           _rateCard(context, [
             ('Post Office Savings Account', '4.0%'),
             ('1 Year Time Deposit', '6.9%'),
@@ -34,7 +34,7 @@ class InterestRatesScreen extends StatelessWidget {
             ('Senior Citizens Savings (SCSS)', '8.2%'),
           ]),
           const SizedBox(height: 16),
-          _header(context, 'Major Bank FD Rates (General)', const Color(0xFF059669)),
+          _header(context, 'Major Bank FD Rates (Indicative)', const Color(0xFF059669)),
           _rateCard(context, [
             ('SBI', '6.50% - 7.10%'),
             ('HDFC Bank', '6.60% - 7.25%'),
@@ -46,7 +46,7 @@ class InterestRatesScreen extends StatelessWidget {
             ('Canara Bank', '6.50% - 7.25%'),
           ]),
           const SizedBox(height: 16),
-          _header(context, 'RBI Policy Rate', const Color(0xFFDC2626)),
+          _header(context, 'RBI Policy Rate (Indicative — verify on rbi.org.in)', const Color(0xFFDC2626)),
           _rateCard(context, [
             ('Repo Rate', '6.50%'),
             ('Reverse Repo Rate', '3.35%'),
