@@ -7,6 +7,7 @@ import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 
 class EMICalculatorScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -52,6 +53,14 @@ class _EMICalculatorScreenState extends State<EMICalculatorScreen> {
     );
   }
 
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: 'EMI Calculator',
+      inputs: {'principal': _p, 'rate': _rate, 'years': _years},
+      resultSummary: 'EMI: ${AppSettings.instance.formatShort(_emi)}/mo | Total Int: ${AppSettings.instance.formatShort(_totalInterest)}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -77,7 +86,7 @@ class _EMICalculatorScreenState extends State<EMICalculatorScreen> {
             style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500),
           ),
           actions: [
-            SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation),
+            SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation), ShareBtn(onPressed: _shareCalculation),
           ],
         ),
         body: GestureDetector(

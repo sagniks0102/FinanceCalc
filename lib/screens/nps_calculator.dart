@@ -6,6 +6,7 @@ import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 
 class NPSCalculatorScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -59,6 +60,14 @@ class _NPSCalculatorScreenState extends State<NPSCalculatorScreen> {
     );
   }
 
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: 'NPS Calculator',
+      inputs: {'monthly': _monthly, 'rate': _rate, 'currentAge': _currentAge, 'retirementAge': _retirementAge, 'annuityPercent': _annuityPercent},
+      resultSummary: 'Corpus: ${AppSettings.instance.formatShort(_corpus)} | Pension: ${AppSettings.instance.formatShort(_estimatedPension)}/mo',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -70,7 +79,7 @@ class _NPSCalculatorScreenState extends State<NPSCalculatorScreen> {
             child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: context.text.withValues(alpha: 0.1), shape: BoxShape.circle),
               child: Icon(Icons.arrow_back, color: context.text, size: 20))),
           title: Text('NPS Calculator', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation), ShareBtn(onPressed: _shareCalculation)], ),
         body: GestureDetector(onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(child: Column(children: [
             _resultCard(), _sliders(), _breakdown(),

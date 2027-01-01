@@ -5,6 +5,7 @@ import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 
 class JJBCalculatorScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -48,6 +49,14 @@ class _JJBCalculatorScreenState extends State<JJBCalculatorScreen> {
     );
   }
 
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: 'PMJJBY Calculator',
+      inputs: {'memberCount': _memberCount, 'age': _age},
+      resultSummary: 'Premium: ₹${_totalPremium.toInt()}/yr | Cover: ${AppSettings.instance.formatShort(_totalCover)}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -66,7 +75,7 @@ class _JJBCalculatorScreenState extends State<JJBCalculatorScreen> {
             ),
           ),
           title: Text('PM Jeevan Jyoti Bima', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation), ShareBtn(onPressed: _shareCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

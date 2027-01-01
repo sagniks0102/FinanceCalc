@@ -5,6 +5,7 @@ import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 import '../utils/financial_math.dart';
 
 class CGTCalculatorScreen extends StatefulWidget {
@@ -88,6 +89,14 @@ class _CGTCalculatorScreenState extends State<CGTCalculatorScreen> {
     );
   }
 
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: 'Capital Gains Tax Calculator',
+      inputs: {'purchasePrice': _purchasePrice, 'salePrice': _salePrice, 'holdingMonths': _holdingMonths, 'assetType': _assetType},
+      resultSummary: 'Gains: ${AppSettings.instance.formatShort(_gains)} | Tax: ${AppSettings.instance.formatShort(_taxPayable)}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -106,7 +115,7 @@ class _CGTCalculatorScreenState extends State<CGTCalculatorScreen> {
             ),
           ),
           title: Text('Capital Gains Tax', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation), ShareBtn(onPressed: _shareCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

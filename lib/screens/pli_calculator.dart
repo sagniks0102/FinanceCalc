@@ -5,6 +5,7 @@ import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 
 class PLICalculatorScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -77,6 +78,14 @@ class _PLICalculatorScreenState extends State<PLICalculatorScreen> {
     );
   }
 
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: 'PLI Calculator',
+      inputs: {'sumAssured': _sumAssured, 'entryAge': _entryAge, 'maturityAge': _maturityAge, 'policyType': _policyType},
+      resultSummary: 'Monthly: ${AppSettings.instance.formatShort(_totalMonthly)} | Maturity: ${AppSettings.instance.formatShort(_maturityAmount)}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -95,7 +104,7 @@ class _PLICalculatorScreenState extends State<PLICalculatorScreen> {
             ),
           ),
           title: Text('Postal Life Insurance', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation), ShareBtn(onPressed: _shareCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

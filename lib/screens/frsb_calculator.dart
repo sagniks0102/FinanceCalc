@@ -5,6 +5,7 @@ import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 
 class FRSBCalculatorScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -46,6 +47,14 @@ class _FRSBCalculatorScreenState extends State<FRSBCalculatorScreen> {
     );
   }
 
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: 'FRSB Bonds Calculator',
+      inputs: {'investment': _investment, 'rate': _rate},
+      resultSummary: 'Half-Yearly: ${AppSettings.instance.formatShort(_halfYearlyInterest)} | Total: ${AppSettings.instance.formatShort(_totalMaturity)}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -64,7 +73,7 @@ class _FRSBCalculatorScreenState extends State<FRSBCalculatorScreen> {
             ),
           ),
           title: Text('Floating Rate Savings Bonds', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation), ShareBtn(onPressed: _shareCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

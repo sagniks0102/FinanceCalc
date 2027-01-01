@@ -9,6 +9,7 @@ import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
 import '../utils/financial_math.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 
 class SIPCalculatorScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -129,6 +130,7 @@ class _SIPCalculatorScreenState extends State<SIPCalculatorScreen> {
               onPressed: _showSaveDialog,
               isSaved: !_showSaveButton,
             ),
+            ShareBtn(onPressed: _shareCalculation),
           ],
         ),
         body: GestureDetector(
@@ -178,6 +180,20 @@ class _SIPCalculatorScreenState extends State<SIPCalculatorScreen> {
           });
         }
       },
+    );
+  }
+
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: 'SIP Calculator',
+      inputs: {
+        'monthly': _monthly,
+        'rate': _rate,
+        'years': _years,
+        'stepUp': _stepUp,
+      },
+      resultSummary:
+          'Invested: ${AppSettings.instance.formatShort(_invested)} | Returns: ${AppSettings.instance.formatShort(_totalGains)}',
     );
   }
 

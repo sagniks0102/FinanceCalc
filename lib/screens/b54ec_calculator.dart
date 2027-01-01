@@ -5,6 +5,7 @@ import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 
 class B54ECCalculatorScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -49,6 +50,14 @@ class _B54ECCalculatorScreenState extends State<B54ECCalculatorScreen> {
     );
   }
 
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: '54EC Bonds Calculator',
+      inputs: {'bondInvestment': _bondInvestment, 'taxRate': _taxRate},
+      resultSummary: 'Tax Saved: ${AppSettings.instance.formatShort(_taxSaved)} | Interest: ${AppSettings.instance.formatShort(_totalInterest)}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -67,7 +76,7 @@ class _B54ECCalculatorScreenState extends State<B54ECCalculatorScreen> {
             ),
           ),
           title: Text('54EC Capital Gains Bonds', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation), ShareBtn(onPressed: _shareCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

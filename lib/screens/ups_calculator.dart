@@ -6,6 +6,7 @@ import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 import '../utils/financial_math.dart';
 
 /// UPS is similar to NPS but with government guarantee — reuses NPS-like logic
@@ -74,6 +75,14 @@ class _UPSCalculatorScreenState extends State<UPSCalculatorScreen> {
     );
   }
 
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: 'UPS Calculator',
+      inputs: {'basicPay': _basicPay, 'currentAge': _currentAge, 'retirementAge': _retirementAge},
+      resultSummary: 'Pension: ${AppSettings.instance.formatShort(_monthlyPension)}/mo | Gratuity: ${AppSettings.instance.formatShort(_lumpsumGratuity)}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -85,7 +94,7 @@ class _UPSCalculatorScreenState extends State<UPSCalculatorScreen> {
             child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: context.text.withValues(alpha: 0.1), shape: BoxShape.circle),
               child: Icon(Icons.arrow_back, color: context.text, size: 20))),
           title: Text('UPS Calculator', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation), ShareBtn(onPressed: _shareCalculation)], ),
         body: GestureDetector(onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(child: Column(children: [
             _resultCard(), _sliders(), _breakdown(),

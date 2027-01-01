@@ -10,6 +10,7 @@ import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 
 class LumpsumCalculatorScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -55,6 +56,14 @@ class _LumpsumCalculatorScreenState extends State<LumpsumCalculatorScreen> {
     );
   }
 
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: 'Lumpsum Calculator',
+      inputs: {'investment': _investment, 'rate': _rate, 'years': _years},
+      resultSummary: 'Maturity: ${AppSettings.instance.formatShort(_maturityValue)} | Gains: ${AppSettings.instance.formatShort(_totalGains)}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -79,7 +88,7 @@ class _LumpsumCalculatorScreenState extends State<LumpsumCalculatorScreen> {
             'Lumpsum Calculator'.tr,
             style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500),
           ),
-        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation), ShareBtn(onPressed: _shareCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

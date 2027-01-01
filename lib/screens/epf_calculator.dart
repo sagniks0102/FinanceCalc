@@ -9,6 +9,7 @@ import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 
 class EPFCalculatorScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -96,6 +97,14 @@ class _EPFCalculatorScreenState extends State<EPFCalculatorScreen> {
     );
   }
 
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: 'EPF Calculator',
+      inputs: {'basicSalary': _basicSalary, 'currentAge': _currentAge, 'retirementAge': _retirementAge, 'employeeContrib': _employeeContrib, 'salaryGrowth': _salaryGrowth},
+      resultSummary: 'Corpus: ${AppSettings.instance.formatShort(_totalCorpus)} | Interest: ${AppSettings.instance.formatShort(_totalInterest)}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -120,7 +129,7 @@ class _EPFCalculatorScreenState extends State<EPFCalculatorScreen> {
             'EPF Calculator'.tr,
             style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500),
           ),
-        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation), ShareBtn(onPressed: _shareCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

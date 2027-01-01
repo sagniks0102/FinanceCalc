@@ -8,6 +8,7 @@ import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 
 class GSTCalculatorScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -79,6 +80,14 @@ class _GSTCalculatorScreenState extends State<GSTCalculatorScreen>
     );
   }
 
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: 'GST Calculator',
+      inputs: {'amount': _amount, 'gstRate': _gstRate, 'addMode': _addMode},
+      resultSummary: 'GST: ${AppSettings.instance.formatShort(_gstAmount)} | Total: ${AppSettings.instance.formatShort(_totalAmount)}',
+    );
+  }
+
   @override
   void dispose() {
     _amountCtrl.dispose();
@@ -111,7 +120,7 @@ class _GSTCalculatorScreenState extends State<GSTCalculatorScreen>
             style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500),
           ),
           actions: [
-            SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation),
+            SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation), ShareBtn(onPressed: _shareCalculation),
           ],
         ),
         body: GestureDetector(

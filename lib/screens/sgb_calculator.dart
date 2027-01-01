@@ -6,6 +6,7 @@ import '../widgets/banner_ad_widget.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_settings.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 
 class SGBCalculatorScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -55,6 +56,14 @@ class _SGBCalculatorScreenState extends State<SGBCalculatorScreen> {
     );
   }
 
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: 'SGB Calculator',
+      inputs: {'goldPricePerGram': _goldPricePerGram, 'grams': _grams, 'expectedGrowth': _expectedGrowth},
+      resultSummary: 'Total Returns: ${AppSettings.instance.formatShort(_totalReturns)} | Net Profit: ${AppSettings.instance.formatShort(_netProfit)}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -73,7 +82,7 @@ class _SGBCalculatorScreenState extends State<SGBCalculatorScreen> {
             ),
           ),
           title: Text('Sovereign Gold Bonds', style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.w500)),
-        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation)], ),
+        actions: [SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation), ShareBtn(onPressed: _shareCalculation)], ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(

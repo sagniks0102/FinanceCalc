@@ -5,6 +5,7 @@ import '../utils/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../utils/app_settings.dart';
 import '../utils/save_calculation_helper.dart';
+import '../widgets/share_btn.dart';
 
 class WeightPriceCalculatorScreen extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -80,6 +81,20 @@ class _WeightPriceCalculatorScreenState
       resultSummary:
           '${_calcWeightCtrl.text} $_calcUnit = ₹${_calcPriceCtrl.text}',
       accentColor: _accent,
+    );
+  }
+
+  void _shareCalculation() {
+    ShareBtn.shareResult(
+      type: 'Weight & Price Calculator',
+      inputs: {
+        'givenWeight': _givenWeightCtrl.text,
+        'givenPrice': _givenPriceCtrl.text,
+        'givenUnit': _givenUnit,
+        'calcWeight': _calcWeightCtrl.text,
+        'calcUnit': _calcUnit,
+      },
+      resultSummary: '${_calcWeightCtrl.text} $_calcUnit = ₹${_calcPriceCtrl.text}',
     );
   }
 
@@ -170,7 +185,7 @@ class _WeightPriceCalculatorScreenState
                 fontWeight: FontWeight.w500),
           ),
           actions: [
-            SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation),
+            SaveCalculationHelper.appBarAction(context, onPressed: _saveCalculation), ShareBtn(onPressed: _shareCalculation),
           ],
         ),
         body: GestureDetector(
