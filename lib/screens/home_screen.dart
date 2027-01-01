@@ -102,8 +102,33 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _navigate(Widget screen, {bool showAd = true}) async {
-    // 1. Push the target calculator screen into the foreground and wait for it to pop
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    // 1. Push the target calculator screen with a smooth fade + subtle slide transition
+    await Navigator.push(
+      context,
+      PageRouteBuilder<void>(
+        pageBuilder: (_, __, ___) => screen,
+        transitionDuration: const Duration(milliseconds: 280),
+        reverseTransitionDuration: const Duration(milliseconds: 220),
+        transitionsBuilder: (_, animation, __, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
+          final slide = Tween<Offset>(
+            begin: const Offset(0.06, 0.0),
+            end: Offset.zero,
+          ).animate(curved);
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: slide,
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
 
     // 2. Skip ad entirely for premium users or if disabled in remote config or if showAd is false
     if (!showAd ||
