@@ -50,8 +50,10 @@ class CalculatorSearchDelegate extends SearchDelegate<String> {
 
   @override
   ThemeData appBarTheme(BuildContext context) {
-    return ThemeData(
-      appBarTheme: AppBarTheme(
+    final base = Theme.of(context);
+    return base.copyWith(
+      scaffoldBackgroundColor: context.bg,
+      appBarTheme: base.appBarTheme.copyWith(
         backgroundColor: context.bg,
         elevation: 0,
         iconTheme: IconThemeData(color: context.text),
@@ -59,10 +61,12 @@ class CalculatorSearchDelegate extends SearchDelegate<String> {
       ),
       inputDecorationTheme: InputDecorationTheme(
         border: InputBorder.none,
-        hintStyle: TextStyle(color: context.textSub),
+        hintStyle: TextStyle(color: context.textSub, fontSize: 16),
       ),
-      scaffoldBackgroundColor: context.bg,
-      textTheme: TextTheme(
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: base.colorScheme.primary,
+      ),
+      textTheme: base.textTheme.copyWith(
         titleLarge: TextStyle(color: context.text, fontSize: 18),
       ),
     );
@@ -427,27 +431,38 @@ class CalculatorSearchDelegate extends SearchDelegate<String> {
       );
     }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-      child: Wrap(
-        spacing: 16,
-        runSpacing: 24,
-        alignment: WrapAlignment.center,
-        children: filtered.map((item) {
-          return SizedBox(
-            width: 80,
-            child: CalculatorCard(
-              label: (item['label'] as String).tr,
-              icon: item['icon'] as IconData,
-              gradientColors: item['colors'] as List<Color>,
-              onTap: () {
-                close(context, '');
-                onNavigate(item['screen'] as Widget, showAd: item['showAd'] as bool? ?? true);
-              },
-            ),
-          );
-        }).toList(),
+    final crossAxisCount = context.isTablet
+        ? 5
+        : context.isCompact
+            ? 3
+            : 4;
+
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(12, 20, 12, 28),
+      itemCount: filtered.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 18,
+        mainAxisExtent: context.rSpace(116).clamp(108.0, 148.0),
       ),
+      itemBuilder: (context, index) {
+        final item = filtered[index];
+        return Center(
+          child: CalculatorCard(
+            label: (item['label'] as String).tr,
+            icon: item['icon'] as IconData,
+            gradientColors: item['colors'] as List<Color>,
+            onTap: () {
+              close(context, '');
+              onNavigate(
+                item['screen'] as Widget,
+                showAd: item['showAd'] as bool? ?? true,
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }
